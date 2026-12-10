@@ -1,0 +1,138 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:in_app_purchase/in_app_purchase.dart';
+
+import 'storage.dart';
+
+/// Mağazadaki ürün kimlikleri. Google Play Console ve App Store Connect'te
+/// AYNI kimliklerle ürün oluşturulmalı.
+class ProductIds {
+  static const starter = 'baslangic_paketi'; // tek seferlik (consumable değil)
+  static const chips250 = 'cip_250';
+  static const chips700 = 'cip_700';
+  static const chips1500 = 'cip_1500';
+  static const chips4000 = 'cip_4000';
+
+  static const chipPacks = [chips250, chips700, chips1500, chips4000];
+  static const all = {starter, ...chipPacks};
+
+  static const chipAmounts = {
+    chips250: 250,
+    chips700: 700,
+    chips1500: 1500,
+    chips4000: 4000,
+  };
+
+  /// Başlangıç paketi: 1500 çip + tam ekran reklamlar kalkar.
+  static const starterChips = 1500;
+}
+
+class StoreService extends ChangeNotifier {
+  StoreService(this.storage);
+  final GameStorage storage;
+
+  final InAppPurchase _iap = InAppPurchase.instance;
+  StreamSubscription<List<PurchaseDetails>>? _sub;
+
+  bool available = false;
+  bool loading = true;
+  bool busy = false;
+  String? message;
+  Map<String, ProductDetails> products = {};
+
+  Future<void> init() async {
+    try {
+      _sub = _iap.purchaseStream.listen(_onPurchases, onError: (_) {});
+      available = await _iap.isAvailable();
+      if (available) {
+        final resp = await _iap.queryProductDetails(ProductIds.all);
+        products = {for (final p in resp.productDetails) p.id: p};
+      }
+    } catch (_) {
+      available = false;
+    }
+    loading = false;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
+  }
+
+  Future<void> buy(String id) async {
+    final p = products[id];
+    if (p == null) {
+      message = 'Bu ürün şu an mağazada yok';
+      notifyListeners();
+      return;
+    }
+    busy = true;
+    message = null;
+    notifyListeners();
+    final param = PurchaseParam(productDetails: p);
+    try {
+      if (id == ProductIds.starter) {
+        await _iap.buyNonConsumable(purchaseParam: param);
+      } else {
+        await _iap.buyConsumable(purchaseParam: param);
+      }
+    } catch (_) {
+      busy = false;
+      message = 'Satın alma başlatılamadı';
+      notifyListeners();
+    }
+  }
+
+  Future<void> restore() async {
+    message = 'Satın alımlar geri yükleniyor...';
+    notifyListeners();
+    try {
+      await _iap.restorePurchases();
+    } catch (_) {}
+  }
+
+  Future<void> _onPurchases(List<PurchaseDetails> list) async {
+    for (final p in list) {
+      switch (p.status) {
+        case PurchaseStatus.pending:
+          busy = true;
+          message = 'Ödeme bekleniyor...';
+        case PurchaseStatus.purchased:
+        case PurchaseStatus.restored:
+          await _deliver(p);
+          busy = false;
+        case PurchaseStatus.error:
+          busy = false;
+          message = 'Satın alma tamamlanamadı';
+        case PurchaseStatus.canceled:
+          busy = false;
+          message = null;
+      }
+      if (p.pendingCompletePurchase) {
+        await _iap.completePurchase(p);
+      }
+    }
+    notifyListeners();
+  }
+
+  Future<void> _deliver(PurchaseDetails p) async {
+    if (p.productID == ProductIds.starter) {
+      if (storage.starterBought) {
+        message = 'Başlangıç paketi zaten hesabında';
+        return;
+      }
+      await storage.setStarterBought();
+      await storage.setChips(storage.chips + ProductIds.starterChips);
+      message = 'Başlangıç paketi eklendi! +${ProductIds.starterChips} çip';
+      return;
+    }
+    if (p.status == PurchaseStatus.restored) return; // çipler geri yüklenmez
+    final amount = ProductIds.chipAmounts[p.productID];
+    if (amount == null) return;
+    await storage.setChips(storage.chips + amount);
+    message = '+$amount çip eklendi!';
+  }
+}

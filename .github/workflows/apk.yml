@@ -1,0 +1,68 @@
+name: APK Derle
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'OKU_BENI.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Android klasörünü oluştur ve ayarla
+        run: |
+          if [ ! -d android ]; then
+            flutter create --platforms=android --org com.eckaplan --project-name kelime_turet .
+          fi
+          python3 tools/platform_ayarla.py
+
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - run: flutter test
+      - run: flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ec-kelimeturet-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Telefondan indirmek için sürüm oluştur
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: EC Kelime Türet – derleme ${{ github.run_number }}
+          body: APK dosyasını telefona indirip kur.
+          files: build/app/outputs/flutter-apk/app-release.apk
+
+  # iPhone/iPad sürümünün derlendiğini kontrol eder (imzasız; mağaza için Mac'te Xcode ile arşivlenir)
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: iOS klasörünü oluştur ve ayarla
+        run: |
+          flutter create --platforms=ios --org com.eckaplan --project-name kelime_turet .
+          python3 tools/platform_ayarla.py
+      - run: flutter pub get
+      - run: flutter build ios --release --no-codesign

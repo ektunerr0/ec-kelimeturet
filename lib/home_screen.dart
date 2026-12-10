@@ -1,0 +1,128 @@
+import 'package:flutter/material.dart';
+
+import 'ads.dart';
+import 'app.dart';
+import 'daily_bonus.dart';
+import 'game_screen.dart';
+import 'level.dart';
+import 'shop_screen.dart';
+import 'theme.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      await showDailyBonusIfNeeded(context, appStorage);
+      if (mounted) setState(() {});
+    });
+  }
+
+  Future<void> _go(Widget page) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final level = appStorage.level;
+    final shown = (level - 1) % levelCount + 1;
+    final letters = Level.of(level).letters.length;
+    return Scaffold(
+      body: GradientBackground(
+        child: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    ChipCounter(chips: appStorage.chips, onTap: () => _go(const ShopScreen())),
+                  ],
+                ),
+              ),
+              const Spacer(),
+              const _Logo(),
+              const SizedBox(height: 10),
+              const Text('Harflerden kelime türet',
+                  style: TextStyle(color: Colors.white70, fontSize: 16)),
+              const Spacer(),
+              Text('Bölüm $shown / $levelCount',
+                  style: const TextStyle(
+                      color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 4),
+              Text('$letters harf',
+                  style: const TextStyle(color: Colors.white60, fontSize: 15)),
+              const SizedBox(height: 18),
+              SizedBox(
+                width: 240,
+                height: 62,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.correct,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                    textStyle: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
+                  ),
+                  onPressed: () => _go(const GameScreen()),
+                  child: const Text('OYNA'),
+                ),
+              ),
+              const SizedBox(height: 14),
+              TextButton.icon(
+                onPressed: () => _go(const ShopScreen()),
+                icon: const Icon(Icons.storefront, color: AppColors.gold),
+                label: const Text('Mağaza',
+                    style: TextStyle(color: Colors.white, fontSize: 17)),
+              ),
+              const Spacer(flex: 2),
+              const AdBanner(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Logo extends StatelessWidget {
+  const _Logo();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget row(String s, Color c) => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final ch in s.split(''))
+              Container(
+                width: 40,
+                height: 46,
+                margin: const EdgeInsets.all(2.5),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: c,
+                  borderRadius: BorderRadius.circular(9),
+                  boxShadow: const [BoxShadow(color: Colors.black38, offset: Offset(0, 3))],
+                ),
+                child: Text(ch,
+                    style: const TextStyle(
+                        color: AppColors.ink, fontSize: 26, fontWeight: FontWeight.w900)),
+              ),
+          ],
+        );
+    return Column(children: [
+      row('KELİME', AppColors.cell),
+      const SizedBox(height: 4),
+      row('TÜRET', AppColors.selecting),
+    ]);
+  }
+}

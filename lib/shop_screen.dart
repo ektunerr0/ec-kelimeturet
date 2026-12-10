@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
 import 'app.dart';
+import 'reward.dart';
 import 'store.dart';
 import 'theme.dart';
 
@@ -75,6 +76,7 @@ class ShopScreen extends StatelessWidget {
           style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w800, letterSpacing: 1),
         ),
         const SizedBox(height: 8),
+        FreeChipsTile(onEarned: appStore.refresh),
         for (final id in ProductIds.chipPacks) _packTile(id),
         if (!appStore.available)
           const Padding(

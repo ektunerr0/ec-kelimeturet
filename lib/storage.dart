@@ -52,6 +52,20 @@ class GameStorage {
     await _prefs.setInt('p_daily_streak', day);
   }
 
+  // ---- Ödüllü reklam: günde en çok [rewardedDailyLimit] kez ----
+  static const rewardedDailyLimit = 10;
+  static const rewardedChips = 25;
+
+  int get rewardedToday => _prefs.getString('p_rw_date') == _day(DateTime.now())
+      ? (_prefs.getInt('p_rw_count') ?? 0)
+      : 0;
+  bool get rewardedLeft => rewardedToday < rewardedDailyLimit;
+  Future<void> addRewardedWatch() async {
+    final n = rewardedToday + 1;
+    await _prefs.setString('p_rw_date', _day(DateTime.now()));
+    await _prefs.setInt('p_rw_count', n);
+  }
+
   // ---- Oynanan bölümün durumu (uygulama kapanınca kaldığı yerden) ----
   Set<String> found(int level) => (_prefs.getStringList('p_found_$level') ?? const []).toSet();
   Future<void> setFound(int level, Set<String> w) => _prefs.setStringList('p_found_$level', w.toList());

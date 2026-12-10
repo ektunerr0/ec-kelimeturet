@@ -86,6 +86,9 @@ class StoreService extends ChangeNotifier {
     }
   }
 
+  /// Çip sayısı mağaza dışında değişince (ödüllü reklam) ekranı yeniler.
+  void refresh() => notifyListeners();
+
   Future<void> restore() async {
     message = 'Satın alımlar geri yükleniyor...';
     notifyListeners();

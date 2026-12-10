@@ -9,6 +9,7 @@ import 'app.dart';
 import 'jokers.dart';
 import 'letter_wheel.dart';
 import 'level.dart';
+import 'reward.dart';
 import 'shop_screen.dart';
 import 'storage.dart';
 import 'theme.dart';
@@ -147,7 +148,7 @@ class _GameScreenState extends State<GameScreen> {
     await storage.clearLevel(done);
     await storage.setLevel(done + 1);
     if (!mounted) return;
-    await showDialog<void>(
+    final doubled = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => _WinDialog(
@@ -157,7 +158,8 @@ class _GameScreenState extends State<GameScreen> {
         allDone: done % levelCount == 0,
       ),
     );
-    if (showAdAfter(done) && !storage.starterBought) {
+    // Oyuncu ödülü katlamak için zaten reklam izlediyse ikinci reklamı gösterme.
+    if (doubled != true && showAdAfter(done) && !storage.starterBought) {
       await Ads.instance.showInterstitial();
     }
     if (mounted) setState(_load);
@@ -186,28 +188,44 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   Future<void> _notEnoughChips(Joker j) async {
-    final go = await showDialog<bool>(
+    final go = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.bgTop,
         title: const Text('Çipin yetmiyor', textAlign: TextAlign.center),
-        content: Text(
-          '${j.label} jokeri için ${j.cost} çip gerekli.\nMağazadan çip alabilirsin.',
-          textAlign: TextAlign.center,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '${j.label} jokeri için ${j.cost} çip gerekli.\nKısa bir reklam izleyerek ya da mağazadan çip alabilirsin.',
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            RewardedButton(
+              label: 'Reklam izle  +${GameStorage.rewardedChips} çip',
+              onPressed: () => Navigator.pop(ctx, 'ad'),
+            ),
+          ],
         ),
         actionsAlignment: MainAxisAlignment.center,
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Vazgeç')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Vazgeç')),
           FilledButton(
             style: FilledButton.styleFrom(
                 backgroundColor: AppColors.gold, foregroundColor: AppColors.ink),
-            onPressed: () => Navigator.pop(ctx, true),
+            onPressed: () => Navigator.pop(ctx, 'shop'),
             child: const Text('Mağaza'),
           ),
         ],
       ),
     );
-    if (go == true) _openShop();
+    if (go == 'shop') _openShop();
+    if (go == 'ad') {
+      final ok = await watchAdForChips(GameStorage.rewardedChips);
+      if (!mounted) return;
+      setState(() {});
+      _say(ok ? '+${GameStorage.rewardedChips} çip kazandın!' : 'Reklam tamamlanmadı');
+    }
   }
 
   Future<void> _openShop() async {
@@ -526,7 +544,7 @@ class _GameScreenState extends State<GameScreen> {
   }
 }
 
-class _WinDialog extends StatelessWidget {
+class _WinDialog extends StatefulWidget {
   const _WinDialog({
     required this.level,
     required this.reward,
@@ -537,6 +555,29 @@ class _WinDialog extends StatelessWidget {
   final int reward;
   final int bonus;
   final bool allDone;
+
+  @override
+  State<_WinDialog> createState() => _WinDialogState();
+}
+
+class _WinDialogState extends State<_WinDialog> {
+  bool doubled = false;
+  bool busy = false;
+
+  int get level => widget.level;
+  int get reward => widget.reward;
+  int get bonus => widget.bonus;
+  bool get allDone => widget.allDone;
+
+  Future<void> _double() async {
+    setState(() => busy = true);
+    final ok = await watchAdForChips(reward);
+    if (!mounted) return;
+    setState(() {
+      busy = false;
+      doubled = ok;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -557,7 +598,7 @@ class _WinDialog extends StatelessWidget {
               children: [
                 const ChipIcon(size: 26),
                 const SizedBox(width: 8),
-                Text('+$reward çip',
+                Text(doubled ? '+${reward * 2} çip' : '+$reward çip',
                     style: const TextStyle(
                         color: AppColors.ink, fontSize: 22, fontWeight: FontWeight.w800)),
               ],
@@ -574,6 +615,19 @@ class _WinDialog extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: Color(0xFF6A4A2A), fontSize: 15)),
             ],
+            if (!doubled && !busy) ...[
+              const SizedBox(height: 16),
+              RewardedButton(
+                dark: true,
+                label: 'Reklam izle, ödülü 2 katına çıkar',
+                onPressed: _double,
+              ),
+            ],
+            if (doubled) ...[
+              const SizedBox(height: 8),
+              const Text('Ödül 2 katına çıktı!',
+                  style: TextStyle(color: AppColors.found, fontSize: 16, fontWeight: FontWeight.w800)),
+            ],
             const SizedBox(height: 20),
             SizedBox(
               width: double.infinity,
@@ -583,7 +637,7 @@ class _WinDialog extends StatelessWidget {
                   backgroundColor: AppColors.correct,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 ),
-                onPressed: () => Navigator.pop(context),
+                onPressed: busy ? null : () => Navigator.pop(context, doubled),
                 child: Text('Bölüm ${level % levelCount + 1}',
                     style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
               ),

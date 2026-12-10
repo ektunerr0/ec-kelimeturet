@@ -17,6 +17,11 @@ class AdIds {
   static String get interstitial => Platform.isIOS
       ? 'ca-app-pub-3940256099942544/4411468910'
       : 'ca-app-pub-3940256099942544/1033173712';
+
+  /// Ödüllü reklam ("Reklam izle, çip kazan").
+  static String get rewarded => Platform.isIOS
+      ? 'ca-app-pub-3940256099942544/1712485313'
+      : 'ca-app-pub-3940256099942544/5224354917';
 }
 
 class Ads {
@@ -25,6 +30,10 @@ class Ads {
 
   bool _ready = false;
   InterstitialAd? _interstitial;
+  RewardedAd? _rewarded;
+
+  /// Ödüllü reklam izlenmeye hazır mı (butonlar buna göre görünür).
+  final ValueNotifier<bool> rewardedReady = ValueNotifier(false);
   DateTime _lastShown = DateTime.fromMillisecondsSinceEpoch(0);
 
   /// İki tam ekran reklam arasındaki en kısa süre (şu an sınır yok: her bölüm sonunda).
@@ -38,6 +47,7 @@ class Ads {
       await MobileAds.instance.initialize();
       _ready = true;
       _loadInterstitial();
+      _loadRewarded();
     } catch (_) {
       _ready = false;
     }
@@ -56,6 +66,50 @@ class Ads {
         },
       ),
     );
+  }
+
+  void _loadRewarded() {
+    if (!_ready) return;
+    RewardedAd.load(
+      adUnitId: AdIds.rewarded,
+      request: const AdRequest(),
+      rewardedAdLoadCallback: RewardedAdLoadCallback(
+        onAdLoaded: (ad) {
+          _rewarded = ad;
+          rewardedReady.value = true;
+        },
+        onAdFailedToLoad: (_) {
+          _rewarded = null;
+          rewardedReady.value = false;
+          Future.delayed(const Duration(seconds: 30), _loadRewarded);
+        },
+      ),
+    );
+  }
+
+  /// Ödüllü reklamı gösterir. Oyuncu sonuna kadar izlediyse true döner.
+  Future<bool> showRewarded() async {
+    final ad = _rewarded;
+    if (ad == null) return false;
+    var earned = false;
+    final done = Completer<void>();
+    ad.fullScreenContentCallback = FullScreenContentCallback(
+      onAdDismissedFullScreenContent: (a) {
+        a.dispose();
+        if (!done.isCompleted) done.complete();
+      },
+      onAdFailedToShowFullScreenContent: (a, _) {
+        a.dispose();
+        if (!done.isCompleted) done.complete();
+      },
+    );
+    _rewarded = null;
+    rewardedReady.value = false;
+    await ad.show(onUserEarnedReward: (_, __) => earned = true);
+    await done.future.timeout(const Duration(minutes: 2), onTimeout: () {});
+    _lastShown = DateTime.now();
+    _loadRewarded();
+    return earned;
   }
 
   /// Bölüm sonunda tam ekran reklam gösterir; reklam kapanınca biter.

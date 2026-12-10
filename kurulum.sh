@@ -12,6 +12,7 @@ fi
 
 echo "1/4  Android ve iOS klasörleri oluşturuluyor..."
 flutter create --platforms=android,ios --org "$ORG" --project-name kelime_turet .
+rm -f test/widget_test.dart   # Flutter'ın örnek testi (bu oyunda yok)
 
 echo "2/4  Uygulama adı, AdMob ve sürüm ayarları yapılıyor..."
 python3 tools/platform_ayarla.py

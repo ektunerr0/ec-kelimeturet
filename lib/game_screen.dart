@@ -10,10 +10,17 @@ import 'jokers.dart';
 import 'letter_wheel.dart';
 import 'level.dart';
 import 'shop_screen.dart';
+import 'storage.dart';
 import 'theme.dart';
 
-/// Tam ekran reklam, bu bölümden SONRAKİ her bölüm sonunda çıkar.
-const adFreeLevels = 3;
+/// Bölüm sonunda tam ekran reklam çıkacak mı?
+/// 30. bölüme kadar 3 bölümde bir (3, 6, 9 ... 30),
+/// 31–50 arası 2 bölümde bir (32, 34 ... 50), 50'den sonra her bölümde.
+bool showAdAfter(int level) {
+  if (level <= 30) return level % 3 == 0;
+  if (level <= 50) return level % 2 == 0;
+  return true;
+}
 
 enum _Fb { none, ok, bad, dup, bonus }
 
@@ -150,10 +157,17 @@ class _GameScreenState extends State<GameScreen> {
         allDone: done % levelCount == 0,
       ),
     );
-    if (done > adFreeLevels && !storage.starterBought) {
+    if (showAdAfter(done) && !storage.starterBought) {
       await Ads.instance.showInterstitial();
     }
     if (mounted) setState(_load);
+  }
+
+  /// Test sürümü: bölümü anında bitirir (reklam kuralı yine çalışır).
+  void _skip() {
+    if (_finishing) return;
+    setState(() => found.addAll(level.targets));
+    _checkWin();
   }
 
   // ---------------- Jokerler ----------------
@@ -288,6 +302,19 @@ class _GameScreenState extends State<GameScreen> {
                             style: const TextStyle(
                                 color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800)),
                         const Spacer(),
+                        if (testMode)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: FilledButton.icon(
+                              style: FilledButton.styleFrom(
+                                  backgroundColor: AppColors.wrong,
+                                  foregroundColor: Colors.white,
+                                  visualDensity: VisualDensity.compact),
+                              onPressed: _skip,
+                              icon: const Icon(Icons.skip_next_rounded),
+                              label: const Text('Atla'),
+                            ),
+                          ),
                         ChipCounter(chips: storage.chips, onTap: _openShop),
                       ],
                     ),

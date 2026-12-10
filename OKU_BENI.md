@@ -20,10 +20,11 @@
 
 ## Reklamlar (AdMob)
 - **Banner** her zaman ekranın altında durur (ana ekran ve oyun ekranı).
-- **Tam ekran reklam:** ilk 3 bölüm reklamsız; 4. bölümden itibaren her bölüm bitince çıkar. Başlangıç paketi alan görmez.
+- **Tam ekran reklam** (bölüm bitince): 30. bölüme kadar 3 bölümde bir (3, 6 … 30), 31–50 arası 2 bölümde bir (32, 34 … 50), 50'den sonra her bölümde. Ayar: `lib/game_screen.dart` → `showAdAfter`. Başlangıç paketi alan görmez.
 - Şu an **Google test reklamları** gösteriliyor. Yayından önce reklam kimliklerini `lib/ads.dart`, AdMob uygulama kimliklerini `tools/platform_ayarla.py` içine yaz.
 
 ## APK (Android)
+Her derlemede iki APK çıkar: **EC-Kelime-Turet.apk** (normal) ve **EC-Kelime-Turet-TEST.apk** (deneme: sınırsız çip, bedava joker, oyunda *Atla*, ana ekranda *Bölüme git*). Test sürümünü mağazaya yükleme.
 Her GitHub yüklemesinde APK otomatik derlenir: **Releases** sayfasından indir. Aynı derlemede iPhone/iPad sürümünün de hatasız derlendiği kontrol edilir.
 
 ## Mac'te iPhone / iPad

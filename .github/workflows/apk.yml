@@ -38,19 +38,26 @@ jobs:
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - run: flutter test
       - run: flutter build apk --release
+      - name: Test sürümü (sınırsız çip, bölüm atlama)
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk EC-Kelime-Turet.apk
+          flutter build apk --release --dart-define=TEST_MODE=true
+          cp build/app/outputs/flutter-apk/app-release.apk EC-Kelime-Turet-TEST.apk
 
       - uses: actions/upload-artifact@v4
         with:
           name: ec-kelimeturet-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: EC-Kelime-Turet*.apk
 
       - name: Telefondan indirmek için sürüm oluştur
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: EC Kelime Türet – derleme ${{ github.run_number }}
-          body: APK dosyasını telefona indirip kur.
-          files: build/app/outputs/flutter-apk/app-release.apk
+          body: |
+            EC-Kelime-Turet.apk: normal sürüm.
+            EC-Kelime-Turet-TEST.apk: deneme sürümü (sınırsız çip, bedava joker, bölüm atlama, bölüme gitme).
+          files: EC-Kelime-Turet*.apk
 
   # iPhone/iPad sürümünün derlendiğini kontrol eder (imzasız; mağaza için Mac'te Xcode ile arşivlenir)
   ios:

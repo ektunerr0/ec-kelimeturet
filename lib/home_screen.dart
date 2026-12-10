@@ -6,6 +6,7 @@ import 'daily_bonus.dart';
 import 'game_screen.dart';
 import 'level.dart';
 import 'shop_screen.dart';
+import 'storage.dart';
 import 'theme.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -31,6 +32,36 @@ class _HomeScreenState extends State<HomeScreen> {
     if (mounted) setState(() {});
   }
 
+  /// Test sürümü: istenen bölüme atlar.
+  Future<void> _jump() async {
+    final ctrl = TextEditingController();
+    final n = await showDialog<int>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.bgTop,
+        title: const Text('Bölüme git'),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(hintText: '1 – $levelCount'),
+          onSubmitted: (v) => Navigator.pop(ctx, int.tryParse(v)),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Vazgeç')),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, int.tryParse(ctrl.text)),
+            child: const Text('Git'),
+          ),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    if (n == null || n < 1) return;
+    await appStorage.setLevel(n.clamp(1, levelCount).toInt());
+    if (mounted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final level = appStorage.level;
@@ -46,6 +77,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
+                    if (testMode) ...[
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                            color: AppColors.wrong, borderRadius: BorderRadius.circular(8)),
+                        child: const Text('TEST SÜRÜMÜ',
+                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+                      ),
+                      const Spacer(),
+                    ],
                     ChipCounter(chips: appStorage.chips, onTap: () => _go(const ShopScreen())),
                   ],
                 ),
@@ -84,6 +125,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 label: const Text('Mağaza',
                     style: TextStyle(color: Colors.white, fontSize: 17)),
               ),
+              if (testMode)
+                TextButton.icon(
+                  onPressed: _jump,
+                  icon: const Icon(Icons.fast_forward_rounded, color: AppColors.gold),
+                  label: const Text('Bölüme git',
+                      style: TextStyle(color: Colors.white, fontSize: 17)),
+                ),
               const Spacer(flex: 2),
               const AdBanner(),
             ],

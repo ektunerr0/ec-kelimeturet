@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kelime_turet/game_screen.dart';
 import 'package:kelime_turet/level.dart';
 
 bool fits(String w, List<String> letters) {
@@ -37,5 +38,12 @@ void main() {
     expect(Level.of(1).letters.length, 4);
     expect(Level.of(300).letters.length, 8);
     expect(Level.of(301).letters, Level.of(1).letters);
+  });
+
+  test('Reklam: 30a kadar 3te bir, 50ye kadar 2de bir, sonra her bölüm', () {
+    final ads = [for (var n = 1; n <= 60; n++) if (showAdAfter(n)) n];
+    expect(ads.where((n) => n <= 30), [3, 6, 9, 12, 15, 18, 21, 24, 27, 30]);
+    expect(ads.where((n) => n > 30 && n <= 50), [32, 34, 36, 38, 40, 42, 44, 46, 48, 50]);
+    expect(ads.where((n) => n > 50).length, 10);
   });
 }

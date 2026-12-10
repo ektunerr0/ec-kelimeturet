@@ -1,5 +1,9 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Test sürümü: `flutter build apk --dart-define=TEST_MODE=true`
+/// Sınırsız çip (jokerler bedava), bölüm atlama ve bölüme gitme açılır.
+const testMode = bool.fromEnvironment('TEST_MODE');
+
 /// Oyuncunun ilerlemesini cihazda saklar.
 class GameStorage {
   GameStorage._(this._prefs);
@@ -13,8 +17,11 @@ class GameStorage {
   Future<void> setLevel(int value) => _prefs.setInt('p_level', value);
 
   /// Oyun parası: çip.
-  int get chips => _prefs.getInt('p_chips') ?? 200;
-  Future<void> setChips(int value) => _prefs.setInt('p_chips', value < 0 ? 0 : value);
+  int get chips => testMode ? 999999 : (_prefs.getInt('p_chips') ?? 200);
+  Future<void> setChips(int value) async {
+    if (testMode) return;
+    await _prefs.setInt('p_chips', value < 0 ? 0 : value);
+  }
 
   /// Başlangıç paketi alındı mı (alındıysa tam ekran reklam yok).
   bool get starterBought => _prefs.getBool('p_starter') ?? false;
@@ -22,8 +29,10 @@ class GameStorage {
 
   /// Stoktaki jokerler (çarkıfelek ve günlük bonustan gelir).
   int jokers(String id) => _prefs.getInt('p_joker_$id') ?? 0;
-  Future<void> addJoker(String id, int n) =>
-      _prefs.setInt('p_joker_$id', (jokers(id) + n).clamp(0, 999).toInt());
+  Future<void> addJoker(String id, int n) async {
+    if (testMode && n < 0) return;
+    await _prefs.setInt('p_joker_$id', (jokers(id) + n).clamp(0, 999).toInt());
+  }
 
   // ---- Günlük giriş bonusu ----
   static String _day(DateTime d) =>

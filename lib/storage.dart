@@ -26,6 +26,10 @@ class GameStorage {
   bool get clockMovedBack =>
       DateTime.now().millisecondsSinceEpoch < _lastSeen - const Duration(hours: 1).inMilliseconds;
 
+  // ---- Ayarlar ----
+  bool get soundOn => _prefs.getBool('p_sound') ?? true;
+  Future<void> setSoundOn(bool v) => _prefs.setBool('p_sound', v);
+
   // ---- Puan isteme ----
   bool reviewAsked(int level) => _prefs.getBool('p_review_$level') ?? false;
   Future<void> setReviewAsked(int level) => _prefs.setBool('p_review_$level', true);

@@ -22,21 +22,13 @@ class ShopScreen extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(8, 4, 16, 4),
                   child: Row(
                     children: [
-                      IconButton(
-                        icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
-                        onPressed: () => Navigator.of(context).pop(),
+                      RoundButton(
+                        icon: Icons.arrow_back_rounded,
+                        size: 42,
+                        onTap: () => Navigator.of(context).pop(),
                       ),
-                      const Expanded(
-                        child: Text(
-                          'MAĞAZA',
-                          style: TextStyle(
-                            color: AppColors.gold,
-                            fontSize: 22,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 2,
-                          ),
-                        ),
-                      ),
+                      const SizedBox(width: 10),
+                      Expanded(child: Text('MAĞAZA', style: display(26, color: AppColors.goldLight))),
                       ChipCounter(chips: appStorage.chips),
                     ],
                   ),
@@ -71,10 +63,7 @@ class ShopScreen extends StatelessWidget {
       children: [
         if (!appStorage.starterBought) _starterCard(),
         const SizedBox(height: 16),
-        const Text(
-          'ÇİP PAKETLERİ',
-          style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w800, letterSpacing: 1),
-        ),
+        Text('ÇİP PAKETLERİ', style: display(17, color: Colors.white70)),
         const SizedBox(height: 8),
         FreeChipsTile(onEarned: appStore.refresh),
         for (final id in ProductIds.chipPacks) _packTile(id),
@@ -105,14 +94,31 @@ class ShopScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(colors: [Color(0xFFFFC94A), Color(0xFFE08E00)]),
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 12, offset: Offset(0, 6))],
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFFFE07A), Color(0xFFFFB627), Color(0xFFE59200)],
+        ),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFFFFF1B8), width: 2),
+        boxShadow: const [
+          BoxShadow(color: Color(0xFFA35F00), offset: Offset(0, 6)),
+          BoxShadow(color: Colors.black45, blurRadius: 14, offset: Offset(0, 10)),
+        ],
       ),
       child: Column(
         children: [
-          const Text('⭐ BAŞLANGIÇ PAKETİ ⭐',
-              style: TextStyle(color: AppColors.ink, fontSize: 20, fontWeight: FontWeight.w900)),
+          const Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              StarIcon(size: 22),
+              SizedBox(width: 6),
+              Text('BAŞLANGIÇ PAKETİ',
+                  style: TextStyle(color: AppColors.ink, fontSize: 21, fontWeight: FontWeight.w800)),
+              SizedBox(width: 6),
+              StarIcon(size: 22),
+            ],
+          ),
           const SizedBox(height: 4),
           const Text('Sadece bir kez! En avantajlı paket',
               style: TextStyle(color: AppColors.ink, fontSize: 13)),
@@ -137,15 +143,11 @@ class ShopScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.ink,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 14),
-            ),
-            onPressed: appStore.busy ? null : () => appStore.buy(ProductIds.starter),
-            child: Text(_price(ProductIds.starter),
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+          CandyButton.label(
+            _price(ProductIds.starter),
+            width: 200,
+            color: CandyColor.plum,
+            onTap: appStore.busy ? null : () => appStore.buy(ProductIds.starter),
           ),
         ],
       ),
@@ -158,11 +160,7 @@ class ShopScreen extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white10,
-        borderRadius: BorderRadius.circular(16),
-        border: best ? Border.all(color: AppColors.gold, width: 2) : null,
-      ),
+      decoration: shopRowDecoration(border: best ? AppColors.gold : null),
       child: Row(
         children: [
           SizedBox(
@@ -181,20 +179,19 @@ class ShopScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('$amount Çip',
-                    style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900)),
+                    style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
                 if (best)
                   const Text('En popüler',
                       style: TextStyle(color: AppColors.gold, fontSize: 12, fontWeight: FontWeight.w700)),
               ],
             ),
           ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.gold,
-              foregroundColor: AppColors.ink,
-            ),
-            onPressed: appStore.busy ? null : () => appStore.buy(id),
-            child: Text(_price(id), style: const TextStyle(fontWeight: FontWeight.w900)),
+          CandyButton.label(
+            _price(id),
+            width: 92,
+            height: 42,
+            fontSize: 16,
+            onTap: appStore.busy ? null : () => appStore.buy(id),
           ),
         ],
       ),

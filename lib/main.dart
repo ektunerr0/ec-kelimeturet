@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import 'app.dart';
 import 'intro_screen.dart';
+import 'sfx.dart';
 import 'storage.dart';
 import 'store.dart';
 import 'theme.dart';
@@ -13,6 +14,7 @@ Future<void> main() async {
   appStorage = await GameStorage.load();
   appStore = StoreService(appStorage);
   appStore.init();
+  Sfx.init();
   runApp(const KelimeTuretApp());
 }
 
@@ -26,6 +28,7 @@ class KelimeTuretApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
+        fontFamily: kFont,
         colorScheme: ColorScheme.fromSeed(
           seedColor: AppColors.gold,
           brightness: Brightness.dark,

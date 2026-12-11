@@ -40,16 +40,14 @@ class RewardedButton extends StatelessWidget {
       valueListenable: Ads.instance.rewardedReady,
       builder: (context, ready, _) {
         if (!ready || !appStorage.rewardedLeft) return const SizedBox.shrink();
-        return FilledButton.icon(
-          style: FilledButton.styleFrom(
-            backgroundColor: dark ? AppColors.ink : AppColors.hint,
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          ),
-          onPressed: onPressed,
-          icon: const Icon(Icons.play_circle_fill_rounded),
-          label: Text(label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+        return CandyButton.label(
+          label,
+          width: double.infinity,
+          height: 50,
+          fontSize: 17,
+          color: CandyColor.teal,
+          icon: Icons.play_circle_fill_rounded,
+          onTap: onPressed,
         );
       },
     );
@@ -85,17 +83,13 @@ class _FreeChipsTileState extends State<FreeChipsTile> {
         return Container(
           margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(
-            color: Colors.white10,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.hint, width: 2),
-          ),
+          decoration: shopRowDecoration(border: AppColors.teal),
           child: Row(
             children: [
               const SizedBox(
                 width: 54,
-                height: 40,
-                child: Icon(Icons.ondemand_video_rounded, color: AppColors.hint, size: 36),
+                height: 44,
+                child: Center(child: IconBadge(icon: Icons.play_arrow_rounded, size: 40, color: AppColors.teal)),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -104,7 +98,7 @@ class _FreeChipsTileState extends State<FreeChipsTile> {
                   children: [
                     Text('${GameStorage.rewardedChips} Çip Ücretsiz',
                         style: const TextStyle(
-                            color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900)),
+                            color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
                     Text(
                       left > 0 ? 'Kısa bir reklam izle · bugün $left hak' : 'Bugünlük hakların bitti',
                       style: const TextStyle(color: Colors.white60, fontSize: 12),
@@ -112,13 +106,13 @@ class _FreeChipsTileState extends State<FreeChipsTile> {
                   ],
                 ),
               ),
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.hint,
-                  foregroundColor: Colors.white,
-                ),
-                onPressed: (!ready || left <= 0 || _busy) ? null : _watch,
-                child: const Text('İzle', style: TextStyle(fontWeight: FontWeight.w900)),
+              CandyButton.label(
+                'İzle',
+                width: 92,
+                height: 42,
+                fontSize: 17,
+                color: CandyColor.teal,
+                onTap: (!ready || left <= 0 || _busy) ? null : _watch,
               ),
             ],
           ),

@@ -3,7 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'sfx.dart';
 import 'theme.dart';
+import 'tiles.dart';
 
 /// Harf çemberi. Parmağı harflerin üstünde kaydırarak kelime seçilir;
 /// parmak kalkınca [onSubmit] çağrılır. Bir önceki harfe dönmek son harfi siler.
@@ -62,6 +64,7 @@ class _LetterWheelState extends State<LetterWheel> {
     _dragging = true;
     _finger = p;
     HapticFeedback.selectionClick();
+    Sfx.letter(1);
     widget.onChanged([i]);
   }
 
@@ -73,6 +76,7 @@ class _LetterWheelState extends State<LetterWheel> {
     final sel = widget.selection;
     if (!sel.contains(i)) {
       HapticFeedback.selectionClick();
+      Sfx.letter(sel.length + 1);
       widget.onChanged([...sel, i]);
     } else if (sel.length > 1 && sel[sel.length - 2] == i) {
       widget.onChanged(sel.sublist(0, sel.length - 1));
@@ -104,8 +108,15 @@ class _LetterWheelState extends State<LetterWheel> {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.white.withValues(alpha: 0.09),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.14), width: 3),
+                  gradient: const RadialGradient(
+                    colors: [Color(0xFF5A1830), Color(0xFF2A0612)],
+                    stops: [0.3, 1],
+                  ),
+                  border: Border.all(color: AppColors.gold.withValues(alpha: 0.55), width: 3),
+                  boxShadow: const [
+                    BoxShadow(color: Colors.black54, blurRadius: 18, offset: Offset(0, 8)),
+                    BoxShadow(color: Color(0x33FFD86B), blurRadius: 0, spreadRadius: 6),
+                  ],
                 ),
               ),
             ),
@@ -147,27 +158,17 @@ class _Tile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedContainer(
+    return AnimatedScale(
+      scale: on ? 1.1 : 1,
       duration: const Duration(milliseconds: 120),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: on ? AppColors.selecting : AppColors.cell,
-        boxShadow: [
-          BoxShadow(
-            color: on ? AppColors.goldDark : const Color(0xFFC9B48F),
-            offset: const Offset(0, 4),
-          ),
-          const BoxShadow(color: Colors.black38, blurRadius: 10, offset: Offset(0, 6)),
-        ],
-      ),
-      child: Text(
-        letter,
-        style: TextStyle(
-          color: AppColors.ink,
-          fontSize: size * 0.5,
-          fontWeight: FontWeight.w900,
-        ),
+      curve: Curves.easeOutBack,
+      child: LetterTile(
+        letter: letter,
+        size: size,
+        height: size * 0.92,
+        circle: true,
+        fontScale: 0.6,
+        kind: on ? TileKind.gold : TileKind.cream,
       ),
     );
   }
@@ -181,9 +182,9 @@ class _LinePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (points.isEmpty) return;
-    final p = Paint()
-      ..color = AppColors.selecting.withValues(alpha: 0.85)
-      ..strokeWidth = size.width * 0.028
+    Paint stroke(Color c, double w) => Paint()
+      ..color = c
+      ..strokeWidth = w
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
       ..style = PaintingStyle.stroke;
@@ -192,7 +193,11 @@ class _LinePainter extends CustomPainter {
       path.lineTo(o.dx, o.dy);
     }
     if (finger != null) path.lineTo(finger!.dx, finger!.dy);
-    canvas.drawPath(path, p);
+    final w = size.width * 0.034;
+    canvas.drawPath(path, stroke(AppColors.gold.withValues(alpha: 0.35), w * 2.2)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6));
+    canvas.drawPath(path, stroke(AppColors.goldDark, w));
+    canvas.drawPath(path, stroke(AppColors.goldLight, w * 0.45));
   }
 
   @override

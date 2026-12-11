@@ -8,6 +8,7 @@ import 'level.dart';
 import 'shop_screen.dart';
 import 'storage.dart';
 import 'theme.dart';
+import 'tiles.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -16,7 +17,17 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
+  /// Logodaki taşlar birkaç saniyede bir sırayla zıplar.
+  late final AnimationController _wave =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 3600))..repeat();
+
+  @override
+  void dispose() {
+    _wave.dispose();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -64,6 +75,52 @@ class _HomeScreenState extends State<HomeScreen> {
     if (mounted) setState(() {});
   }
 
+  Future<void> _settings() async {
+    await showGameDialog<void>(
+      context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, set) => GameDialogFrame(
+          title: 'AYARLAR',
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _SettingRow(
+                icon: appStorage.soundOn ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+                label: 'Ses efektleri',
+                value: appStorage.soundOn,
+                onChanged: (v) async {
+                  await appStorage.setSoundOn(v);
+                  set(() {});
+                },
+              ),
+              ValueListenableBuilder<bool>(
+                valueListenable: Ads.instance.privacyOptionsRequired,
+                builder: (context, req, _) => req
+                    ? Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: CandyButton.label(
+                          'Gizlilik ayarları',
+                          color: CandyColor.cream,
+                          height: 46,
+                          fontSize: 17,
+                          icon: Icons.shield_outlined,
+                          onTap: Ads.instance.showPrivacyOptions,
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+              const SizedBox(height: 16),
+              CandyButton.label('Tamam', width: 180, onTap: () => Navigator.pop(ctx)),
+              const SizedBox(height: 6),
+              const Text('Harf Kaydır · EC Works',
+                  style: TextStyle(color: Colors.white38, fontSize: 12)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final level = appStorage.level;
@@ -75,76 +132,70 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    if (testMode) ...[
+                    RoundButton(icon: Icons.settings_rounded, onTap: _settings),
+                    const SizedBox(width: 10),
+                    if (testMode)
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
                             color: AppColors.wrong, borderRadius: BorderRadius.circular(8)),
-                        child: const Text('TEST SÜRÜMÜ',
+                        child: const Text('TEST',
                             style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
                       ),
-                      const Spacer(),
-                    ],
+                    const Spacer(),
                     ChipCounter(chips: appStorage.chips, onTap: () => _go(const ShopScreen())),
                   ],
                 ),
               ),
               const Spacer(),
-              const _Logo(),
-              const SizedBox(height: 10),
-              const Text('Harflerden kelime türet',
-                  style: TextStyle(color: Colors.white70, fontSize: 16)),
-              const Spacer(),
-              Text('Bölüm $shown / $levelCount',
-                  style: const TextStyle(
-                      color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 4),
-              Text('$letters harf',
-                  style: const TextStyle(color: Colors.white60, fontSize: 15)),
-              const SizedBox(height: 18),
-              SizedBox(
-                width: 240,
-                height: 62,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.correct,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                    textStyle: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
-                  ),
-                  onPressed: () => _go(const GameScreen()),
-                  child: const Text('OYNA'),
-                ),
+              AnimatedBuilder(
+                animation: _wave,
+                builder: (context, _) => HarfKaydirLogo(tile: 50, wave: _wave.value),
               ),
               const SizedBox(height: 14),
-              TextButton.icon(
-                onPressed: () => _go(const ShopScreen()),
-                icon: const Icon(Icons.storefront, color: AppColors.gold),
-                label: const Text('Mağaza',
-                    style: TextStyle(color: Colors.white, fontSize: 17)),
+              Text('Harfleri kaydır, kelimeleri bul!',
+                  style: display(17, color: AppColors.cream.withValues(alpha: 0.85), w: FontWeight.w700)),
+              const Spacer(),
+              _LevelCard(shown: shown, letters: letters),
+              const SizedBox(height: 22),
+              CandyButton.label(
+                'OYNA',
+                width: 250,
+                height: 66,
+                fontSize: 30,
+                icon: Icons.play_arrow_rounded,
+                onTap: () => _go(const GameScreen()),
               ),
-              if (testMode)
-                TextButton.icon(
-                  onPressed: _jump,
-                  icon: const Icon(Icons.fast_forward_rounded, color: AppColors.gold),
-                  label: const Text('Bölüme git',
-                      style: TextStyle(color: Colors.white, fontSize: 17)),
-                ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  CandyButton.label(
+                    'Mağaza',
+                    width: 150,
+                    height: 50,
+                    fontSize: 18,
+                    color: CandyColor.cream,
+                    icon: Icons.storefront_rounded,
+                    onTap: () => _go(const ShopScreen()),
+                  ),
+                  if (testMode) ...[
+                    const SizedBox(width: 12),
+                    CandyButton.label(
+                      'Bölüme git',
+                      width: 150,
+                      height: 50,
+                      fontSize: 17,
+                      color: CandyColor.plum,
+                      onTap: _jump,
+                    ),
+                  ],
+                ],
+              ),
               const Spacer(flex: 2),
-              ValueListenableBuilder<bool>(
-                valueListenable: Ads.instance.privacyOptionsRequired,
-                builder: (context, req, _) => req
-                    ? TextButton(
-                        onPressed: Ads.instance.showPrivacyOptions,
-                        child: const Text('Gizlilik ayarları',
-                            style: TextStyle(color: Colors.white54, fontSize: 13)),
-                      )
-                    : const SizedBox.shrink(),
-              ),
               const AdBanner(),
             ],
           ),
@@ -154,35 +205,106 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-class _Logo extends StatelessWidget {
-  const _Logo();
+/// Bölüm kartı: numara, harf sayısı ve ilerleme çubuğu.
+class _LevelCard extends StatelessWidget {
+  const _LevelCard({required this.shown, required this.letters});
+  final int shown;
+  final int letters;
 
   @override
   Widget build(BuildContext context) {
-    Widget row(String s, Color c) => Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final ch in s.split(''))
+    final p = shown / levelCount;
+    return Container(
+      width: 290,
+      padding: const EdgeInsets.fromLTRB(18, 12, 18, 14),
+      decoration: panelDecoration(radius: 20),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              const StarIcon(size: 26),
+              const SizedBox(width: 8),
+              Text('Bölüm $shown', style: display(24)),
+              const Spacer(),
               Container(
-                width: 40,
-                height: 46,
-                margin: const EdgeInsets.all(2.5),
-                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                 decoration: BoxDecoration(
-                  color: c,
-                  borderRadius: BorderRadius.circular(9),
-                  boxShadow: const [BoxShadow(color: Colors.black38, offset: Offset(0, 3))],
+                  color: AppColors.gold.withValues(alpha: 0.18),
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                child: Text(ch,
+                child: Text('$letters harf',
                     style: const TextStyle(
-                        color: AppColors.ink, fontSize: 26, fontWeight: FontWeight.w900)),
+                        color: AppColors.goldLight, fontSize: 14, fontWeight: FontWeight.w700)),
               ),
-          ],
-        );
-    return Column(children: [
-      row('KELİME', AppColors.cell),
-      const SizedBox(height: 4),
-      row('TÜRET', AppColors.selecting),
-    ]);
+            ],
+          ),
+          const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: SizedBox(
+              height: 14,
+              child: Stack(
+                children: [
+                  Container(color: Colors.black.withValues(alpha: 0.4)),
+                  FractionallySizedBox(
+                    widthFactor: p.clamp(0.04, 1.0),
+                    child: Container(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [AppColors.goldLight, AppColors.goldDark],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Text('$shown / $levelCount',
+                style: const TextStyle(color: Colors.white54, fontSize: 13, fontWeight: FontWeight.w600)),
+          ),
+        ],
+      ),
+    );
   }
+}
+
+class _SettingRow extends StatelessWidget {
+  const _SettingRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+  final IconData icon;
+  final String label;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
+        decoration: panelDecoration(radius: 16),
+        child: Row(
+          children: [
+            Icon(icon, color: AppColors.goldLight),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(label,
+                  style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
+            ),
+            Switch(
+              value: value,
+              activeThumbColor: AppColors.ink,
+              activeTrackColor: AppColors.gold,
+              onChanged: onChanged,
+            ),
+          ],
+        ),
+      );
 }

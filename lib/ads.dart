@@ -260,8 +260,15 @@ class _AdBannerState extends State<AdBanner> {
   @override
   Widget build(BuildContext context) {
     final ad = _ad;
-    return SizedBox(
-      height: 50,
+    // Reklamın çevresinde oyunla uyumlu koyu bir şerit.
+    return Container(
+      height: 58,
+      width: double.infinity,
+      padding: const EdgeInsets.only(top: 4, bottom: 4),
+      decoration: BoxDecoration(
+        color: const Color(0xFF22040F),
+        border: Border(top: BorderSide(color: const Color(0xFFFFB627).withValues(alpha: 0.45), width: 1.5)),
+      ),
       child: (ad != null && _loaded)
           ? Center(
               child: SizedBox(

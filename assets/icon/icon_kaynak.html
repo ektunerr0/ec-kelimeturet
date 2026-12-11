@@ -1,18 +1,29 @@
-<!DOCTYPE html><html><head><style>html,body{margin:0;padding:0;background:#000}</style></head><body>
-<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+<!DOCTYPE html><html><head><style>
+@font-face{font-family:B;src:url('../fonts/Baloo2-ExtraBold.ttf')}
+html,body{margin:0;padding:0;background:transparent}
+</style></head><body>
+<svg id="s" width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
 <defs>
- <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8E2640"/><stop offset="1" stop-color="#2E0A14"/></linearGradient>
- <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD15C"/><stop offset="1" stop-color="#E08E00"/></linearGradient>
- <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#000" flood-opacity="0.45"/></filter>
+ <radialGradient id="bg" cx="0.5" cy="0.3" r="0.85"><stop offset="0" stop-color="#9A2D4A"/><stop offset="0.6" stop-color="#5A142A"/><stop offset="1" stop-color="#2E0A14"/></radialGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE07A"/><stop offset="1" stop-color="#FFAE1A"/></linearGradient>
+ <linearGradient id="cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFAEC"/><stop offset="1" stop-color="#FFE3A8"/></linearGradient>
+ <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#000" flood-opacity="0.45"/></filter>
+ <filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14"/></filter>
 </defs>
-<rect width="1024" height="1024" fill="url(#bg)"/>
-<circle cx="512" cy="540" r="330" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.18" stroke-width="10"/>
-<!-- swipe line K -> E -> L -->
-<polyline points="512,300 752,540 512,780" fill="none" stroke="#FFD23F" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>
-<g font-family="Arial Black, Helvetica Neue, Arial" font-weight="900" font-size="150" text-anchor="middle" filter="url(#sh)">
- <g><circle cx="512" cy="300" r="118" fill="url(#gold)"/><text x="512" y="354" fill="#3B2410">K</text></g>
- <g><circle cx="752" cy="540" r="118" fill="url(#gold)"/><text x="752" y="594" fill="#3B2410">E</text></g>
- <g><circle cx="512" cy="780" r="118" fill="url(#gold)"/><text x="512" y="834" fill="#3B2410">L</text></g>
- <g><circle cx="272" cy="540" r="118" fill="#FFF1CF"/><text x="272" y="594" fill="#3B2410">İ</text></g>
+<g id="bgl"><rect width="1024" height="1024" fill="url(#bg)"/></g>
+<g id="fg">
+<circle cx="512" cy="530" r="350" fill="#2A0612" fill-opacity="0.55" stroke="#FFB627" stroke-opacity="0.6" stroke-width="12"/>
+<polyline points="512,290 752,530 512,770" fill="none" stroke="#FFB627" stroke-opacity="0.5" stroke-width="80" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+<polyline points="512,290 752,530 512,770" fill="none" stroke="#D98500" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="512,290 752,530 512,770" fill="none" stroke="#FFE07A" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+<g font-family="B" font-size="168" text-anchor="middle" filter="url(#sh)">
+ <g><circle cx="272" cy="545" r="122" fill="#C99A52"/><circle cx="272" cy="530" r="122" fill="url(#cream)"/><ellipse cx="272" cy="455" rx="80" ry="40" fill="url(#gloss)"/><text x="272" y="590" fill="#3B2410">F</text></g>
+ <g><circle cx="512" cy="305" r="122" fill="#C27200"/><circle cx="512" cy="290" r="122" fill="url(#gold)"/><ellipse cx="512" cy="215" rx="80" ry="40" fill="url(#gloss)"/><text x="512" y="350" fill="#3B2410">H</text></g>
+ <g><circle cx="752" cy="545" r="122" fill="#C27200"/><circle cx="752" cy="530" r="122" fill="url(#gold)"/><ellipse cx="752" cy="455" rx="80" ry="40" fill="url(#gloss)"/><text x="752" y="590" fill="#3B2410">A</text></g>
+ <g><circle cx="512" cy="785" r="122" fill="#C27200"/><circle cx="512" cy="770" r="122" fill="url(#gold)"/><ellipse cx="512" cy="695" rx="80" ry="40" fill="url(#gloss)"/><text x="512" y="830" fill="#3B2410">R</text></g>
 </g>
-</svg></body></html>
+</g>
+</svg>
+<script>if(location.hash=='#fg'){document.getElementById('bgl').remove()}</script>
+</body></html>

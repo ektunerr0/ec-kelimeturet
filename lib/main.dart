@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'app.dart';
-import 'home_screen.dart';
+import 'intro_screen.dart';
 import 'storage.dart';
 import 'store.dart';
 import 'theme.dart';
@@ -31,7 +31,7 @@ class KelimeTuretApp extends StatelessWidget {
           brightness: Brightness.dark,
         ),
       ),
-      home: const HomeScreen(),
+      home: const IntroScreen(),
     );
   }
 }

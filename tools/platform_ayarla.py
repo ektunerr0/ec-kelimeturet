@@ -8,7 +8,7 @@ import os, plistlib, re
 
 APP_NAME = "Harf Kaydır"
 ADMOB_ANDROID_APP_ID = "ca-app-pub-3940256099942544~3347511713"  # TEST
-ADMOB_IOS_APP_ID = "ca-app-pub-3940256099942544~1458002511"      # TEST
+ADMOB_IOS_APP_ID = "ca-app-pub-9208170252328590~8825474554"      # Harf Kaydır (gerçek)
 
 
 def patch_android():

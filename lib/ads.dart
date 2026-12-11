@@ -11,18 +11,30 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 /// AdMob panelinden aldığın gerçek kimlikleri buraya yaz
 /// (uygulama kimliği ise tools/platform_ayarla.py içinde).
 class AdIds {
-  static String get banner => Platform.isIOS
-      ? 'ca-app-pub-3940256099942544/2934735716'
-      : 'ca-app-pub-3940256099942544/6300978111';
+  // Gerçek reklamlar yalnızca mağaza (release) derlemesinde çıkar. Geliştirirken
+  // ve simülatörde Google'ın test reklamları kullanılır; kendi reklamına
+  // tıklamak AdMob hesabını kapattırabilir.
+  // Android için henüz AdMob uygulaması yok: orada şimdilik test kimlikleri.
+  static bool get _real => kReleaseMode && Platform.isIOS;
 
-  static String get interstitial => Platform.isIOS
-      ? 'ca-app-pub-3940256099942544/4411468910'
-      : 'ca-app-pub-3940256099942544/1033173712';
+  static String get banner => _real
+      ? 'ca-app-pub-9208170252328590/8801423822'
+      : Platform.isIOS
+          ? 'ca-app-pub-3940256099942544/2934735716'
+          : 'ca-app-pub-3940256099942544/6300978111';
+
+  static String get interstitial => _real
+      ? 'ca-app-pub-9208170252328590/6464528388'
+      : Platform.isIOS
+          ? 'ca-app-pub-3940256099942544/4411468910'
+          : 'ca-app-pub-3940256099942544/1033173712';
 
   /// Ödüllü reklam ("Reklam izle, çip kazan").
-  static String get rewarded => Platform.isIOS
-      ? 'ca-app-pub-3940256099942544/1712485313'
-      : 'ca-app-pub-3940256099942544/5224354917';
+  static String get rewarded => _real
+      ? 'ca-app-pub-9208170252328590/2236015475'
+      : Platform.isIOS
+          ? 'ca-app-pub-3940256099942544/1712485313'
+          : 'ca-app-pub-3940256099942544/5224354917';
 }
 
 class Ads {

@@ -156,7 +156,8 @@ class ShopScreen extends StatelessWidget {
 
   Widget _packTile(String id) {
     final amount = ProductIds.chipAmounts[id]!;
-    final best = id == ProductIds.chips1500;
+    final best = id == ProductIds.popular;
+    final value = id == ProductIds.bestValue;
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -168,7 +169,7 @@ class ShopScreen extends StatelessWidget {
             height: 40,
             child: Stack(
               children: [
-                for (var k = 0; k < (id == ProductIds.chips250 ? 1 : id == ProductIds.chips700 ? 2 : 3); k++)
+                for (var k = 0; k < ProductIds.chipPacks.indexOf(id).clamp(0, 2) + 1; k++)
                   Positioned(left: k * 10.0, top: k * 2.0, child: const ChipIcon(size: 34)),
               ],
             ),
@@ -180,6 +181,9 @@ class ShopScreen extends StatelessWidget {
               children: [
                 Text('$amount Çip',
                     style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
+                if (value)
+                  const Text('En avantajlı',
+                      style: TextStyle(color: AppColors.goldLight, fontSize: 12, fontWeight: FontWeight.w700)),
                 if (best)
                   const Text('En popüler',
                       style: TextStyle(color: AppColors.gold, fontSize: 12, fontWeight: FontWeight.w700)),

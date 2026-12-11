@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
+import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
@@ -41,17 +42,72 @@ class Ads {
 
   bool get supported => !kIsWeb && (Platform.isAndroid || Platform.isIOS);
 
+  /// Reklamlar başladı mı (banner buna göre yüklenir).
+  final ValueNotifier<bool> started = ValueNotifier(false);
+
+  /// Gizlilik ayarları butonu gösterilmeli mi (Avrupa'daki oyuncular için zorunlu).
+  final ValueNotifier<bool> privacyOptionsRequired = ValueNotifier(false);
+
+  /// Uygulama açılınca ana ekrandan çağrılır. Sırası:
+  /// 1) Avrupa (GDPR) reklam onay formu: Google'ın UMP aracı, gerekiyorsa gösterir.
+  /// 2) iPhone'da "takip izni" penceresi (App Tracking Transparency).
+  /// 3) İzin varsa reklamlar başlar.
+  /// Onay formunun metni AdMob panelinde "Gizlilik ve mesajlaşma" bölümünden açılır.
   Future<void> init() async {
     if (!supported || _ready) return;
+    await _gatherConsent();
+    await _requestTracking();
     try {
+      // Onay formu yüklenemese bile (internet yok vb.) Google daha önceki onayı hatırlar.
+      final canAds = await ConsentInformation.instance.canRequestAds();
+      final status = await ConsentInformation.instance.getConsentStatus();
+      if (!canAds && status != ConsentStatus.unknown) return;
       await MobileAds.instance.initialize();
       _ready = true;
+      started.value = true;
       _loadInterstitial();
       _loadRewarded();
     } catch (_) {
       _ready = false;
     }
   }
+
+  Future<void> _gatherConsent() async {
+    final done = Completer<void>();
+    try {
+      ConsentInformation.instance.requestConsentInfoUpdate(
+        ConsentRequestParameters(),
+        () async {
+          await ConsentForm.loadAndShowConsentFormIfRequired((_) {});
+          final req = await ConsentInformation.instance.getPrivacyOptionsRequirementStatus();
+          privacyOptionsRequired.value = req == PrivacyOptionsRequirementStatus.required;
+          if (!done.isCompleted) done.complete();
+        },
+        (_) {
+          if (!done.isCompleted) done.complete();
+        },
+      );
+    } catch (_) {
+      if (!done.isCompleted) done.complete();
+    }
+    await done.future.timeout(const Duration(seconds: 20), onTimeout: () {});
+  }
+
+  Future<void> _requestTracking() async {
+    if (!Platform.isIOS) return;
+    try {
+      final st = await AppTrackingTransparency.trackingAuthorizationStatus;
+      if (st == TrackingStatus.notDetermined) {
+        // iOS pencereyi uygulama tam açılmadan gösterirse yok sayar; kısa bekleme.
+        await Future.delayed(const Duration(milliseconds: 400));
+        await AppTrackingTransparency.requestTrackingAuthorization();
+      }
+    } catch (_) {}
+  }
+
+  /// "Gizlilik ayarları" butonu: oyuncu reklam onayını değiştirebilir.
+  Future<void> showPrivacyOptions() =>
+      ConsentForm.showPrivacyOptionsForm((_) {});
 
   void _loadInterstitial() {
     if (!_ready) return;
@@ -152,6 +208,20 @@ class _AdBannerState extends State<AdBanner> {
   void initState() {
     super.initState();
     if (!Ads.instance.supported) return;
+    if (Ads.instance.started.value) {
+      _load();
+    } else {
+      Ads.instance.started.addListener(_onStarted);
+    }
+  }
+
+  void _onStarted() {
+    if (!Ads.instance.started.value || !mounted) return;
+    Ads.instance.started.removeListener(_onStarted);
+    _load();
+  }
+
+  void _load() {
     _ad = BannerAd(
       adUnitId: AdIds.banner,
       size: AdSize.banner,
@@ -170,6 +240,7 @@ class _AdBannerState extends State<AdBanner> {
 
   @override
   void dispose() {
+    Ads.instance.started.removeListener(_onStarted);
     _ad?.dispose();
     super.dispose();
   }

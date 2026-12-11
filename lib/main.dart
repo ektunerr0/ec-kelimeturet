@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'ads.dart';
 import 'app.dart';
 import 'home_screen.dart';
 import 'storage.dart';
@@ -14,7 +13,6 @@ Future<void> main() async {
   appStorage = await GameStorage.load();
   appStore = StoreService(appStorage);
   appStore.init();
-  Ads.instance.init();
   runApp(const KelimeTuretApp());
 }
 

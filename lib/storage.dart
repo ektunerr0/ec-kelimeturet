@@ -9,8 +9,26 @@ class GameStorage {
   GameStorage._(this._prefs);
   final SharedPreferences _prefs;
 
-  static Future<GameStorage> load() async =>
-      GameStorage._(await SharedPreferences.getInstance());
+  static Future<GameStorage> load() async {
+    final s = GameStorage._(await SharedPreferences.getInstance());
+    await s._touchClock();
+    return s;
+  }
+
+  // ---- Saat hilesine karşı: görülen en ileri zamanı sakla ----
+  int get _lastSeen => _prefs.getInt('p_last_seen') ?? 0;
+  Future<void> _touchClock() async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (now > _lastSeen) await _prefs.setInt('p_last_seen', now);
+  }
+
+  /// Telefonun saati daha önce görülen zamandan 1 saatten fazla geri alınmışsa true.
+  bool get clockMovedBack =>
+      DateTime.now().millisecondsSinceEpoch < _lastSeen - const Duration(hours: 1).inMilliseconds;
+
+  // ---- Puan isteme ----
+  bool reviewAsked(int level) => _prefs.getBool('p_review_$level') ?? false;
+  Future<void> setReviewAsked(int level) => _prefs.setBool('p_review_$level', true);
 
   /// Oynanacak bölüm (1'den başlar).
   int get level => _prefs.getInt('p_level') ?? 1;
@@ -38,7 +56,9 @@ class GameStorage {
   static String _day(DateTime d) =>
       '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-  bool get dailyAvailable => _prefs.getString('p_daily_date') != _day(DateTime.now());
+  /// Saat geri alınmışsa (ileri alıp bonus toplayıp geri dönme hilesi) bonus verilmez.
+  bool get dailyAvailable =>
+      !clockMovedBack && _prefs.getString('p_daily_date') != _day(DateTime.now());
 
   int get nextDailyDay {
     final last = _prefs.getString('p_daily_date');
@@ -48,6 +68,7 @@ class GameStorage {
   }
 
   Future<void> claimDaily(int day) async {
+    await _touchClock();
     await _prefs.setString('p_daily_date', _day(DateTime.now()));
     await _prefs.setInt('p_daily_streak', day);
   }

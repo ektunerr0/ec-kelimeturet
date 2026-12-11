@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:in_app_review/in_app_review.dart';
 
 import 'ads.dart';
 import 'app.dart';
@@ -158,11 +159,31 @@ class _GameScreenState extends State<GameScreen> {
         allDone: done % levelCount == 0,
       ),
     );
-    // Oyuncu ödülü katlamak için zaten reklam izlediyse ikinci reklamı gösterme.
-    if (doubled != true && showAdAfter(done) && !storage.starterBought) {
+    // Belli bölümlerde mağaza puanı iste (o bölümde tam ekran reklam yok).
+    if (await _askReview(done)) {
+      // puan penceresi gösterildi
+    } else if (doubled != true && showAdAfter(done) && !storage.starterBought) {
+      // Oyuncu ödülü katlamak için zaten reklam izlediyse ikinci reklamı gösterme.
       await Ads.instance.showInterstitial();
     }
     if (mounted) setState(_load);
+  }
+
+  /// Puan isteme: 6, 20 ve 60. bölüm sonunda, her biri bir kez.
+  /// Apple/Google pencereyi yılda birkaç kezden fazla göstermez; bu yüzden az soruyoruz.
+  static const reviewLevels = {6, 20, 60};
+
+  Future<bool> _askReview(int done) async {
+    if (testMode || !reviewLevels.contains(done) || storage.reviewAsked(done)) return false;
+    await storage.setReviewAsked(done);
+    try {
+      final r = InAppReview.instance;
+      if (!await r.isAvailable()) return false;
+      await r.requestReview();
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   /// Test sürümü: bölümü anında bitirir (reklam kuralı yine çalışır).

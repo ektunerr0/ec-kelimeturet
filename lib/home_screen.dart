@@ -21,6 +21,8 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // Önce gizlilik izinleri (reklam onayı, iPhone takip izni), sonra günlük bonus.
+      await Ads.instance.init();
       if (!mounted) return;
       await showDailyBonusIfNeeded(context, appStorage);
       if (mounted) setState(() {});
@@ -133,6 +135,16 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: TextStyle(color: Colors.white, fontSize: 17)),
                 ),
               const Spacer(flex: 2),
+              ValueListenableBuilder<bool>(
+                valueListenable: Ads.instance.privacyOptionsRequired,
+                builder: (context, req, _) => req
+                    ? TextButton(
+                        onPressed: Ads.instance.showPrivacyOptions,
+                        child: const Text('Gizlilik ayarları',
+                            style: TextStyle(color: Colors.white54, fontSize: 13)),
+                      )
+                    : const SizedBox.shrink(),
+              ),
               const AdBanner(),
             ],
           ),

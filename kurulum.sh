@@ -17,8 +17,10 @@ rm -f test/widget_test.dart   # Flutter'ın örnek testi (bu oyunda yok)
 echo "2/4  Uygulama adı, AdMob ve sürüm ayarları yapılıyor..."
 python3 tools/platform_ayarla.py
 
-echo "3/4  Paketler indiriliyor..."
+echo "3/4  Paketler indiriliyor, simge ve açılış ekranı hazırlanıyor..."
 flutter pub get
+dart run flutter_launcher_icons
+dart run flutter_native_splash:create
 
 echo "4/4  Bölüm testi çalışıyor..."
 flutter test

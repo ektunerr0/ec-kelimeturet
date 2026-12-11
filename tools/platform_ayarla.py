@@ -1,12 +1,12 @@
 """`flutter create` sonrası Android/iOS ayarlarını yapar (GitHub derlemesi ve Mac'teki kurulum.sh kullanır).
 
-- Uygulama adı: EC Kelime Türet
+- Uygulama adı: Harf Kaydır
 - AdMob uygulama kimliği (ŞU AN TEST KİMLİĞİ — gerçeğiyle değiştir)
 - Android minSdk 23, iOS en az 13.0
 """
 import os, plistlib, re
 
-APP_NAME = "EC Kelime Türet"
+APP_NAME = "Harf Kaydır"
 ADMOB_ANDROID_APP_ID = "ca-app-pub-3940256099942544~3347511713"  # TEST
 ADMOB_IOS_APP_ID = "ca-app-pub-3940256099942544~1458002511"      # TEST
 

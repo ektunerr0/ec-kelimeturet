@@ -22,7 +22,7 @@ class KelimeTuretApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'EC Kelime Türet',
+      title: 'Harf Kaydır',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,

@@ -17,10 +17,12 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
+class _HomeScreenState extends State<HomeScreen>
+    with SingleTickerProviderStateMixin {
   /// Logodaki taşlar birkaç saniyede bir sırayla zıplar.
-  late final AnimationController _wave =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 3600))..repeat();
+  late final AnimationController _wave = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 3600))
+    ..repeat();
 
   @override
   void dispose() {
@@ -41,7 +43,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
 
   Future<void> _go(Widget page) async {
-    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => page));
     if (mounted) setState(() {});
   }
 
@@ -61,7 +64,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           onSubmitted: (v) => Navigator.pop(ctx, int.tryParse(v)),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Vazgeç')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx), child: const Text('Vazgeç')),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, int.tryParse(ctrl.text)),
             child: const Text('Git'),
@@ -85,7 +89,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             mainAxisSize: MainAxisSize.min,
             children: [
               _SettingRow(
-                icon: appStorage.soundOn ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+                icon: appStorage.soundOn
+                    ? Icons.volume_up_rounded
+                    : Icons.volume_off_rounded,
                 label: 'Ses efektleri',
                 value: appStorage.soundOn,
                 onChanged: (v) async {
@@ -110,7 +116,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     : const SizedBox.shrink(),
               ),
               const SizedBox(height: 16),
-              CandyButton.label('Tamam', width: 180, onTap: () => Navigator.pop(ctx)),
+              CandyButton.label('Tamam',
+                  width: 180, onTap: () => Navigator.pop(ctx)),
               const SizedBox(height: 6),
               const Text('Harf Kaydır · EC Works',
                   style: TextStyle(color: Colors.white38, fontSize: 12)),
@@ -139,25 +146,36 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     const SizedBox(width: 10),
                     if (testMode)
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
-                            color: AppColors.wrong, borderRadius: BorderRadius.circular(8)),
+                            color: AppColors.wrong,
+                            borderRadius: BorderRadius.circular(8)),
                         child: const Text('TEST',
-                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800)),
                       ),
                     const Spacer(),
-                    ChipCounter(chips: appStorage.chips, onTap: () => _go(const ShopScreen())),
+                    ChipCounter(
+                        chips: appStorage.chips,
+                        onTap: () => _go(const ShopScreen())),
                   ],
                 ),
               ),
               const Spacer(),
-              AnimatedBuilder(
-                animation: _wave,
-                builder: (context, _) => HarfKaydirLogo(tile: 50, wave: _wave.value),
+              RepaintBoundary(
+                child: AnimatedBuilder(
+                  animation: _wave,
+                  builder: (context, _) =>
+                      HarfKaydirLogo(tile: 50, wave: _wave.value),
+                ),
               ),
               const SizedBox(height: 14),
               Text('Harfleri kaydır, kelimeleri bul!',
-                  style: display(17, color: AppColors.cream.withValues(alpha: 0.85), w: FontWeight.w700)),
+                  style: display(17,
+                      color: AppColors.cream.withValues(alpha: 0.85),
+                      w: FontWeight.w700)),
               const Spacer(),
               _LevelCard(shown: shown, letters: letters),
               const SizedBox(height: 22),
@@ -227,14 +245,17 @@ class _LevelCard extends StatelessWidget {
               Text('Bölüm $shown', style: display(24)),
               const Spacer(),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                 decoration: BoxDecoration(
                   color: AppColors.gold.withValues(alpha: 0.18),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text('$letters harf',
                     style: const TextStyle(
-                        color: AppColors.goldLight, fontSize: 14, fontWeight: FontWeight.w700)),
+                        color: AppColors.goldLight,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700)),
               ),
             ],
           ),
@@ -266,7 +287,10 @@ class _LevelCard extends StatelessWidget {
           Align(
             alignment: Alignment.centerRight,
             child: Text('$shown / $levelCount',
-                style: const TextStyle(color: Colors.white54, fontSize: 13, fontWeight: FontWeight.w600)),
+                style: const TextStyle(
+                    color: Colors.white54,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600)),
           ),
         ],
       ),
@@ -296,7 +320,10 @@ class _SettingRow extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Text(label,
-                  style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700)),
             ),
             Switch(
               value: value,

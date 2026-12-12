@@ -38,14 +38,17 @@ class AppColors {
 const kFont = 'Baloo2';
 
 /// Başlıklar için hafif kabartmalı yazı stili.
-TextStyle display(double size, {Color color = Colors.white, FontWeight w = FontWeight.w800}) =>
+TextStyle display(double size,
+        {Color color = Colors.white, FontWeight w = FontWeight.w800}) =>
     TextStyle(
       fontFamily: kFont,
       fontSize: size,
       fontWeight: w,
       color: color,
       height: 1.1,
-      shadows: const [Shadow(color: Color(0x66000000), offset: Offset(0, 2), blurRadius: 2)],
+      shadows: const [
+        Shadow(color: Color(0x66000000), offset: Offset(0, 2), blurRadius: 2)
+      ],
     );
 
 // ---------------------------------------------------------------------------
@@ -67,9 +70,14 @@ class GradientBackground extends StatelessWidget {
           stops: [0, 0.55, 1],
         ),
       ),
-      child: CustomPaint(
-        painter: _PatternPainter(),
-        child: child,
+      // Desen kendi katmanında bir kez çizilir; üstteki animasyonlar onu her karede yeniden çizdirmez.
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          RepaintBoundary(
+              child: CustomPaint(painter: _PatternPainter(), isComplex: true)),
+          child,
+        ],
       ),
     );
   }
@@ -85,7 +93,8 @@ class _PatternPainter extends CustomPainter {
       ..shader = RadialGradient(
         colors: [Colors.white.withValues(alpha: 0.10), Colors.transparent],
       ).createShader(Rect.fromCircle(
-          center: Offset(size.width / 2, size.height * 0.12), radius: size.width * 0.9));
+          center: Offset(size.width / 2, size.height * 0.12),
+          radius: size.width * 0.9));
     canvas.drawRect(Offset.zero & size, glow);
 
     // Silik, eğik harfler (her açılışta aynı yerde dursun diye sabit tohum)
@@ -93,7 +102,9 @@ class _PatternPainter extends CustomPainter {
     const cols = 5, rows = 9;
     for (var r = 0; r < rows; r++) {
       for (var c = 0; c < cols; c++) {
-        final x = (c + 0.5 + (r.isOdd ? 0.5 : 0)) * size.width / cols + rng.nextDouble() * 12 - 6;
+        final x = (c + 0.5 + (r.isOdd ? 0.5 : 0)) * size.width / cols +
+            rng.nextDouble() * 12 -
+            6;
         final y = (r + 0.5) * size.height / rows + rng.nextDouble() * 12 - 6;
         final ch = _letters[rng.nextInt(_letters.length)];
         final tp = TextPainter(
@@ -142,11 +153,16 @@ class _CandyPalette {
 }
 
 const _candy = {
-  CandyColor.gold: _CandyPalette(Color(0xFFFFD86B), Color(0xFFFFAE1A), Color(0xFFC77700), AppColors.ink),
-  CandyColor.cream: _CandyPalette(Color(0xFFFFF8E6), Color(0xFFFFE9B8), Color(0xFFC9A66A), AppColors.ink),
-  CandyColor.teal: _CandyPalette(Color(0xFF4FD9C6), Color(0xFF1FB8A6), Color(0xFF0B7468), Colors.white),
-  CandyColor.plum: _CandyPalette(Color(0xFF6E1F3A), Color(0xFF55142A), Color(0xFF2A0612), Colors.white),
-  CandyColor.green: _CandyPalette(Color(0xFF6BE08F), Color(0xFF34B865), Color(0xFF1E7A40), Colors.white),
+  CandyColor.gold: _CandyPalette(
+      Color(0xFFFFD86B), Color(0xFFFFAE1A), Color(0xFFC77700), AppColors.ink),
+  CandyColor.cream: _CandyPalette(
+      Color(0xFFFFF8E6), Color(0xFFFFE9B8), Color(0xFFC9A66A), AppColors.ink),
+  CandyColor.teal: _CandyPalette(
+      Color(0xFF4FD9C6), Color(0xFF1FB8A6), Color(0xFF0B7468), Colors.white),
+  CandyColor.plum: _CandyPalette(
+      Color(0xFF6E1F3A), Color(0xFF55142A), Color(0xFF2A0612), Colors.white),
+  CandyColor.green: _CandyPalette(
+      Color(0xFF6BE08F), Color(0xFF34B865), Color(0xFF1E7A40), Colors.white),
 };
 
 class CandyButton extends StatefulWidget {
@@ -185,7 +201,10 @@ class CandyButton extends StatefulWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (leading != null) ...[leading, const SizedBox(width: 8)],
-          if (icon != null) ...[Icon(icon, color: c.text, size: fontSize * 1.1), const SizedBox(width: 8)],
+          if (icon != null) ...[
+            Icon(icon, color: c.text, size: fontSize * 1.1),
+            const SizedBox(width: 8)
+          ],
           Flexible(
             child: Text(
               text,
@@ -258,7 +277,8 @@ class _CandyButtonState extends State<CandyButton> {
                     borderRadius: BorderRadius.circular(widget.radius),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: _down ? 0.2 : 0.35),
+                        color:
+                            Colors.black.withValues(alpha: _down ? 0.2 : 0.35),
                         blurRadius: _down ? 4 : 10,
                         offset: Offset(0, _down ? 2 : 5),
                       ),
@@ -324,7 +344,8 @@ class _CandyButtonState extends State<CandyButton> {
 
 /// Yuvarlak simge butonu (geri, ayarlar).
 class RoundButton extends StatelessWidget {
-  const RoundButton({super.key, required this.icon, required this.onTap, this.size = 46});
+  const RoundButton(
+      {super.key, required this.icon, required this.onTap, this.size = 46});
   final IconData icon;
   final VoidCallback onTap;
   final double size;
@@ -353,7 +374,8 @@ BoxDecoration panelDecoration({double radius = 22}) => BoxDecoration(
         end: Alignment.bottomCenter,
         colors: [Color(0xFF2A0612), Color(0xFF3E0F20)],
       ),
-      border: Border.all(color: AppColors.gold.withValues(alpha: 0.28), width: 1.5),
+      border:
+          Border.all(color: AppColors.gold.withValues(alpha: 0.28), width: 1.5),
       boxShadow: const [
         BoxShadow(color: Color(0x40FFFFFF), offset: Offset(0, 1.5)),
       ],
@@ -367,7 +389,8 @@ BoxDecoration shopRowDecoration({Color? border}) => BoxDecoration(
         end: Alignment.bottomCenter,
         colors: [Color(0xFF6A1C36), Color(0xFF4A1226)],
       ),
-      border: Border.all(color: border ?? Colors.white.withValues(alpha: 0.12), width: 2),
+      border: Border.all(
+          color: border ?? Colors.white.withValues(alpha: 0.12), width: 2),
       boxShadow: const [
         BoxShadow(color: Color(0xFF22040F), offset: Offset(0, 4)),
         BoxShadow(color: Colors.black38, blurRadius: 8, offset: Offset(0, 6)),
@@ -376,7 +399,8 @@ BoxDecoration shopRowDecoration({Color? border}) => BoxDecoration(
 
 /// Oyunun bütün pencereleri için çerçeve: bordo kart, altın kenar, üstte şerit başlık.
 class GameDialogFrame extends StatelessWidget {
-  const GameDialogFrame({super.key, required this.title, required this.child, this.width = 340});
+  const GameDialogFrame(
+      {super.key, required this.title, required this.child, this.width = 340});
   final String title;
   final Widget child;
   final double width;
@@ -404,7 +428,10 @@ class GameDialogFrame extends StatelessWidget {
                   ),
                   border: Border.all(color: AppColors.gold, width: 3),
                   boxShadow: const [
-                    BoxShadow(color: Colors.black54, blurRadius: 30, offset: Offset(0, 14)),
+                    BoxShadow(
+                        color: Colors.black54,
+                        blurRadius: 30,
+                        offset: Offset(0, 14)),
                   ],
                 ),
                 child: child,
@@ -496,7 +523,8 @@ class ChipPainter extends CustomPainter {
     final c = size.center(Offset.zero);
     final r = size.width / 2;
     // kalınlık
-    canvas.drawCircle(c + Offset(0, r * 0.12), r * 0.98, Paint()..color = const Color(0xFF7A1010));
+    canvas.drawCircle(c + Offset(0, r * 0.12), r * 0.98,
+        Paint()..color = const Color(0xFF7A1010));
     canvas.drawCircle(
       c,
       r * 0.98,
@@ -513,7 +541,8 @@ class ChipPainter extends CustomPainter {
       canvas.rotate(k * math.pi / 4);
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-          Rect.fromCenter(center: Offset(0, -r * 0.8), width: r * 0.26, height: r * 0.32),
+          Rect.fromCenter(
+              center: Offset(0, -r * 0.8), width: r * 0.26, height: r * 0.32),
           Radius.circular(r * 0.06),
         ),
         notch,
@@ -573,10 +602,12 @@ class _StarPainter extends CustomPainter {
     final c = size.center(Offset.zero);
     final r = size.width / 2;
     if (!filled) {
-      canvas.drawPath(_star(c + Offset(0, r * 0.06), r), Paint()..color = Colors.black.withValues(alpha: 0.35));
+      canvas.drawPath(_star(c + Offset(0, r * 0.06), r),
+          Paint()..color = Colors.black.withValues(alpha: 0.35));
       return;
     }
-    canvas.drawPath(_star(c + Offset(0, r * 0.1), r), Paint()..color = const Color(0xFFB86E00));
+    canvas.drawPath(_star(c + Offset(0, r * 0.1), r),
+        Paint()..color = const Color(0xFFB86E00));
     canvas.drawPath(
       _star(c, r),
       Paint()
@@ -625,7 +656,8 @@ class _GiftPainter extends CustomPainter {
         end: Alignment.bottomCenter,
         colors: [AppColors.goldLight, AppColors.goldDark],
       ).createShader(Offset.zero & s);
-    canvas.drawRRect(rr(0.14, 0.45, 0.86, 0.95, 0.06), Paint()..color = const Color(0xFF8E1B1B));
+    canvas.drawRRect(rr(0.14, 0.45, 0.86, 0.95, 0.06),
+        Paint()..color = const Color(0xFF8E1B1B));
     canvas.drawRRect(rr(0.14, 0.42, 0.86, 0.9, 0.06), box);
     canvas.drawRRect(rr(0.08, 0.3, 0.92, 0.46, 0.05), lid);
     canvas.drawRect(Rect.fromLTRB(0.44 * w, 0.3 * h, 0.56 * w, 0.9 * h), rib);
@@ -636,7 +668,8 @@ class _GiftPainter extends CustomPainter {
       ..moveTo(0.5 * w, 0.3 * h)
       ..cubicTo(0.8 * w, 0.0, 0.88 * w, 0.28 * h, 0.5 * w, 0.3 * h);
     canvas.drawPath(bow, rib);
-    canvas.drawCircle(Offset(0.5 * w, 0.3 * h), 0.06 * w, Paint()..color = AppColors.goldDark);
+    canvas.drawCircle(Offset(0.5 * w, 0.3 * h), 0.06 * w,
+        Paint()..color = AppColors.goldDark);
   }
 
   @override
@@ -645,7 +678,11 @@ class _GiftPainter extends CustomPainter {
 
 /// Simgeyi altın bir yuvarlağın içinde gösterir (jokerler, mağaza satırları).
 class IconBadge extends StatelessWidget {
-  const IconBadge({super.key, required this.icon, this.size = 34, this.color = AppColors.gold});
+  const IconBadge(
+      {super.key,
+      required this.icon,
+      this.size = 34,
+      this.color = AppColors.gold});
   final IconData icon;
   final double size;
   final Color color;
@@ -662,7 +699,9 @@ class IconBadge extends StatelessWidget {
             colors: [Color.lerp(color, Colors.white, 0.35)!, color],
           ),
           boxShadow: [
-            BoxShadow(color: Color.lerp(color, Colors.black, 0.4)!, offset: const Offset(0, 2)),
+            BoxShadow(
+                color: Color.lerp(color, Colors.black, 0.4)!,
+                offset: const Offset(0, 2)),
           ],
         ),
         child: Icon(icon, size: size * 0.6, color: AppColors.ink),
@@ -693,7 +732,8 @@ class ChipCounter extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.black.withValues(alpha: 0.35),
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: AppColors.gold.withValues(alpha: 0.5), width: 1.5),
+          border: Border.all(
+              color: AppColors.gold.withValues(alpha: 0.5), width: 1.5),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -727,9 +767,12 @@ class ChipCounter extends StatelessWidget {
                     end: Alignment.bottomCenter,
                     colors: [Color(0xFF6BE08F), Color(0xFF2FA85A)],
                   ),
-                  boxShadow: [BoxShadow(color: Color(0xFF1E7A40), offset: Offset(0, 2))],
+                  boxShadow: [
+                    BoxShadow(color: Color(0xFF1E7A40), offset: Offset(0, 2))
+                  ],
                 ),
-                child: const Icon(Icons.add_rounded, color: Colors.white, size: 20),
+                child: const Icon(Icons.add_rounded,
+                    color: Colors.white, size: 20),
               )
             else
               const SizedBox(width: 4),
@@ -752,9 +795,11 @@ class Confetti extends StatefulWidget {
   State<Confetti> createState() => _ConfettiState();
 }
 
-class _ConfettiState extends State<Confetti> with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 2600))..forward();
+class _ConfettiState extends State<Confetti>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 2600))
+    ..forward();
   late final List<_Bit> _bits;
 
   @override
@@ -762,7 +807,12 @@ class _ConfettiState extends State<Confetti> with SingleTickerProviderStateMixin
     super.initState();
     final rng = math.Random();
     const colors = [
-      AppColors.gold, AppColors.goldLight, AppColors.cream, Color(0xFFFF6B5E), AppColors.teal, Colors.white,
+      AppColors.gold,
+      AppColors.goldLight,
+      AppColors.cream,
+      Color(0xFFFF6B5E),
+      AppColors.teal,
+      Colors.white,
     ];
     _bits = List.generate(widget.count, (_) {
       final a = -math.pi / 2 + (rng.nextDouble() - 0.5) * 2.2;
@@ -787,10 +837,13 @@ class _ConfettiState extends State<Confetti> with SingleTickerProviderStateMixin
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-        child: AnimatedBuilder(
-          animation: _c,
-          builder: (context, _) =>
-              CustomPaint(size: Size.infinite, painter: _ConfettiPainter(_bits, _c.value)),
+        child: RepaintBoundary(
+          child: AnimatedBuilder(
+            animation: _c,
+            builder: (context, _) => CustomPaint(
+                size: Size.infinite,
+                painter: _ConfettiPainter(_bits, _c.value)),
+          ),
         ),
       );
 }
@@ -826,11 +879,15 @@ class _ConfettiPainter extends CustomPainter {
       canvas.save();
       canvas.translate(x, y);
       canvas.rotate(b.rot + b.spin * t);
-      final p = Paint()..color = b.color.withValues(alpha: fade.clamp(0.0, 1.0));
+      final p = Paint()
+        ..color = b.color.withValues(alpha: fade.clamp(0.0, 1.0));
       if (b.round) {
         canvas.drawCircle(Offset.zero, b.size * 0.4, p);
       } else {
-        canvas.drawRect(Rect.fromCenter(center: Offset.zero, width: b.size, height: b.size * 0.5), p);
+        canvas.drawRect(
+            Rect.fromCenter(
+                center: Offset.zero, width: b.size, height: b.size * 0.5),
+            p);
       }
       canvas.restore();
     }

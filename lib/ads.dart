@@ -52,7 +52,10 @@ class Ads {
   /// İki tam ekran reklam arasındaki en kısa süre (şu an sınır yok: her bölüm sonunda).
   static const minGap = Duration.zero;
 
-  bool get supported => !kIsWeb && (Platform.isAndroid || Platform.isIOS);
+  /// Mağaza ekran görüntüleri için: `--dart-define=SCREENSHOTS=true` reklamları kapatır.
+  static const _screenshots = bool.fromEnvironment('SCREENSHOTS');
+
+  bool get supported => !_screenshots && !kIsWeb && (Platform.isAndroid || Platform.isIOS);
 
   /// Reklamlar başladı mı (banner buna göre yüklenir).
   final ValueNotifier<bool> started = ValueNotifier(false);
@@ -259,6 +262,7 @@ class _AdBannerState extends State<AdBanner> {
 
   @override
   Widget build(BuildContext context) {
+    if (!Ads.instance.supported) return const SizedBox.shrink();
     final ad = _ad;
     // Reklamın çevresinde oyunla uyumlu koyu bir şerit.
     return Container(

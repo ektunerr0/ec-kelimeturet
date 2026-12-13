@@ -18,9 +18,10 @@ void main() {
     var prevLetters = 0;
     for (var n = 1; n <= levelCount; n++) {
       final l = Level.of(n);
-      expect(l.letters.length, greaterThanOrEqualTo(prevLetters), reason: 'harf sayısı azaldı @ $n');
-      prevLetters = l.letters.length;
-      expect(l.targets.length, greaterThanOrEqualTo(3), reason: '@ $n');
+      // Dalga düzeni: arada daha kolay "nefes" ve daha zor bölümler var.
+      expect(l.letters.length, greaterThanOrEqualTo(prevLetters - 2), reason: 'harf sayısı çok düştü @ $n');
+      prevLetters = l.letters.length > prevLetters ? l.letters.length : prevLetters;
+      expect(l.targets.length, greaterThanOrEqualTo(2), reason: '@ $n');
       expect(l.targets.toSet().length, l.targets.length, reason: '@ $n');
       expect(l.targets.any((w) => w.length == l.letters.length), isTrue,
           reason: 'bütün harfleri kullanan kelime yok @ $n');

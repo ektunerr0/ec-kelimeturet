@@ -9,7 +9,7 @@ import 'storage.dart';
 /// AYNI kimliklerle ürün oluşturulmalı.
 class ProductIds {
   static const starter = 'baslangic_paketi'; // tek seferlik (consumable değil)
-  // Fiyat planı (Türkiye, App Store basamakları): açılış fiyatları ~19,99 (en alt basamak) / 79,99 / 149,99 / 299,99 TL.
+  // Fiyat planı (Türkiye, App Store basamakları): açılış fiyatları 29,99 (en alt basamak) / 79,99 / 149,99 / 299,99 TL.
   // Büyük paketlerde lira başına daha çok çip verilir.
   static const chips250 = 'cip_250';
   static const chips1200 = 'cip_1200';
@@ -30,7 +30,7 @@ class ProductIds {
   static const popular = chips3000;
   static const bestValue = chips7500;
 
-  /// Başlangıç paketi (39,99 TL, tek sefer): 1000 çip + tam ekran reklamlar kalkar.
+  /// Başlangıç paketi (49,99 TL, tek sefer): 1000 çip + tam ekran reklamlar kalkar.
   static const starterChips = 1000;
 }
 

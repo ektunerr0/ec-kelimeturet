@@ -1,3 +1,4 @@
+import 'daily_levels.dart';
 import 'levels.dart';
 
 /// Toplam bölüm sayısı.
@@ -15,8 +16,22 @@ class Level {
   final List<String> targets;
   final Set<String> bonus;
 
-  factory Level.of(int number) {
-    final raw = bolumVerisi[(number - 1) % bolumVerisi.length];
+  factory Level.of(int number) =>
+      Level._parse(number, bolumVerisi[(number - 1) % bolumVerisi.length]);
+
+  /// Günlük bulmacanın kayıt numarası (bölüm kayıtlarıyla çakışmaz).
+  static int dailyNumber(DateTime d) =>
+      100000 + DateTime.utc(d.year, d.month, d.day).difference(DateTime.utc(2026)).inDays;
+
+  /// Bugünün bulmacası: herkes aynı gün aynı bulmacayı görür.
+  factory Level.daily(DateTime d) {
+    final n = dailyNumber(d);
+    return Level._parse(n, gunlukVeri[(n - 100000) % gunlukVeri.length]);
+  }
+
+  bool get isDaily => number >= 100000;
+
+  factory Level._parse(int number, String raw) {
     final parts = raw.split('|');
     final letters = parts[0].split('');
     final targets = parts[1].split(',')

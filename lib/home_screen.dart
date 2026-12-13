@@ -191,6 +191,8 @@ class _HomeScreenState extends State<HomeScreen>
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
+                  _DailyButton(onTap: () => _go(const GameScreen(daily: true))),
+                  const SizedBox(width: 12),
                   CandyButton.label(
                     'Mağaza',
                     width: 150,
@@ -219,6 +221,51 @@ class _HomeScreenState extends State<HomeScreen>
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Günlük bulmaca düğmesi: bugün çözüldüyse tik, değilse seri ve ödül gösterir.
+class _DailyButton extends StatelessWidget {
+  const _DailyButton({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final done = appStorage.puzzleDoneToday;
+    final streak = appStorage.puzzleStreak;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        CandyButton.label(
+          'Günlük',
+          width: 150,
+          height: 50,
+          fontSize: 18,
+          color: CandyColor.plum,
+          icon: done ? Icons.check_circle_rounded : Icons.calendar_today_rounded,
+          onTap: done ? null : onTap,
+        ),
+        if (!done || streak > 0)
+          Positioned(
+            right: -6,
+            top: -10,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+              decoration: BoxDecoration(
+                color: done ? AppColors.goldLight : AppColors.wrong,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                done ? '$streak gün seri' : (streak > 0 ? '$streak gün seri' : 'Yeni!'),
+                style: TextStyle(
+                    color: done ? Colors.black87 : Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

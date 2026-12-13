@@ -77,6 +77,30 @@ class GameStorage {
     await _prefs.setInt('p_daily_streak', day);
   }
 
+  // ---- Günlük bulmaca: her gün yeni bir bulmaca, art arda günlerde seri büyür ----
+  /// Bugünün bulmacası çözüldü mü?
+  bool get puzzleDoneToday => _prefs.getString('p_pz_date') == _day(DateTime.now());
+
+  /// Geçerli seri (dün de çözdüyse devam eder, yoksa sıfırlanmış sayılır).
+  int get puzzleStreak {
+    final last = _prefs.getString('p_pz_date');
+    final today = _day(DateTime.now());
+    final yesterday = _day(DateTime.now().subtract(const Duration(days: 1)));
+    if (last == today || last == yesterday) return _prefs.getInt('p_pz_streak') ?? 0;
+    return 0;
+  }
+
+  /// Bulmaca ödülü: 40 çip + seri başına 10 (en çok 100 ekstra).
+  int get puzzleReward => 40 + (puzzleStreak.clamp(0, 10)) * 10;
+
+  /// Bulmacayı çözüldü olarak kaydeder, seriyi bir artırır.
+  Future<void> finishPuzzle() async {
+    final streak = puzzleStreak + 1;
+    await _touchClock();
+    await _prefs.setString('p_pz_date', _day(DateTime.now()));
+    await _prefs.setInt('p_pz_streak', streak);
+  }
+
   // ---- Ödüllü reklam: günde en çok [rewardedDailyLimit] kez ----
   static const rewardedDailyLimit = 10;
   static const rewardedChips = 20;
@@ -121,6 +145,23 @@ class GameStorage {
   /// Toplam bulunan bonus kelime (istatistik).
   int get totalBonus => _prefs.getInt('p_total_bonus') ?? 0;
   Future<void> addTotalBonus() => _prefs.setInt('p_total_bonus', totalBonus + 1);
+
+  /// Bonus kavanozu: her bonus kelime bir damla, [jarSize] damlada [jarChips] çip.
+  static const jarSize = 10;
+  static const jarChips = 25;
+  int get jar => _prefs.getInt('p_jar') ?? 0;
+
+  /// Kavanoza bir kelime ekler. Kavanoz dolduysa çipi verir ve true döner.
+  Future<bool> addToJar() async {
+    final n = jar + 1;
+    if (n >= jarSize) {
+      await _prefs.setInt('p_jar', 0);
+      await setChips(chips + jarChips);
+      return true;
+    }
+    await _prefs.setInt('p_jar', n);
+    return false;
+  }
 
   Future<void> clearLevel(int level) async {
     await _prefs.remove('p_found_$level');

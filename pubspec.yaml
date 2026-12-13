@@ -3,7 +3,7 @@ description: "EC Kelime Türet - verilen harflerden kelime türetme oyunu."
 publish_to: 'none'
 
 # Mağazaya her yeni yüklemede +1 kısmını artır (1.0.0+2, 1.0.0+3 ...)
-version: 1.0.0+3
+version: 1.0.0+4
 
 environment:
   sdk: '>=3.3.0 <4.0.0'

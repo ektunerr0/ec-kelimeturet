@@ -29,7 +29,10 @@ bool showAdAfter(int level) {
 enum _Fb { none, ok, bad, dup, bonus }
 
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  const GameScreen({super.key, this.daily = false});
+
+  /// Günlük bulmaca modu: bölüm ilerlemesine dokunmaz, ödül seriye göre artar.
+  final bool daily;
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -69,8 +72,8 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   void _load() {
-    final n = storage.level;
-    level = Level.of(n);
+    level = widget.daily ? Level.daily(DateTime.now()) : Level.of(storage.level);
+    final n = level.number;
     order = List.generate(level.letters.length, (i) => i);
     found = storage.found(n).where(level.targets.contains).toSet();
     bonusFound = storage.bonusFound(n);
@@ -143,17 +146,57 @@ class _GameScreenState extends State<GameScreen> {
       }
       HapticFeedback.mediumImpact();
       bonusFound.add(w);
-      await storage.setChips(storage.chips + 5);
+      final full = await storage.addToJar();
       await storage.setBonusFound(n, bonusFound);
       await storage.addTotalBonus();
       Sfx.play('bonus');
-      _say('Bonus kelime! +5 çip');
+      setState(() {});
+      _say(full
+          ? 'Bonus kavanozu doldu! +${GameStorage.jarChips} çip'
+          : 'Bonus kelime! Kavanoz ${storage.jar}/${GameStorage.jarSize}');
       _feedback(_Fb.bonus);
     } else {
       HapticFeedback.heavyImpact();
       Sfx.play('yanlis');
       _feedback(_Fb.bad);
     }
+  }
+
+  /// Bonus kavanozu göstergesi: 10 bonus kelimede bir çip verir.
+  Widget _jarBar() {
+    final n = storage.jar;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const StarIcon(size: 18),
+        const SizedBox(width: 6),
+        Text('Bonus kavanozu',
+            style: const TextStyle(
+                color: AppColors.goldLight, fontSize: 14, fontWeight: FontWeight.w700)),
+        const SizedBox(width: 8),
+        SizedBox(
+          width: 90,
+          height: 9,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(5),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: n / GameStorage.jarSize),
+              duration: const Duration(milliseconds: 350),
+              curve: Curves.easeOut,
+              builder: (_, v, __) => LinearProgressIndicator(
+                value: v,
+                backgroundColor: Colors.black26,
+                color: AppColors.goldLight,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text('$n/${GameStorage.jarSize}',
+            style: const TextStyle(
+                color: AppColors.goldLight, fontSize: 14, fontWeight: FontWeight.w700)),
+      ],
+    );
   }
 
   Rect? _rectOf(GlobalKey? k) {
@@ -203,6 +246,7 @@ class _GameScreenState extends State<GameScreen> {
   Future<void> _win() async {
     if (!mounted) return;
     final done = level.number;
+    if (widget.daily) return _winDaily();
     final reward = level.reward;
     await storage.setChips(storage.chips + reward);
     await storage.clearLevel(done);
@@ -227,6 +271,26 @@ class _GameScreenState extends State<GameScreen> {
       await Ads.instance.showInterstitial();
     }
     if (mounted) setState(_load);
+  }
+
+  Future<void> _winDaily() async {
+    final reward = storage.puzzleReward;
+    await storage.setChips(storage.chips + reward);
+    await storage.finishPuzzle();
+    if (!mounted) return;
+    Sfx.play('kazandin');
+    await showGameDialog<bool>(
+      context,
+      dismissible: false,
+      builder: (ctx) => _WinDialog(
+        level: level.number,
+        reward: reward,
+        bonus: bonusFound.length,
+        allDone: false,
+        streak: storage.puzzleStreak,
+      ),
+    );
+    if (mounted) Navigator.pop(context);
   }
 
   /// Puan isteme: 6, 20 ve 60. bölüm sonunda, her biri bir kez.
@@ -420,7 +484,8 @@ class _GameScreenState extends State<GameScreen> {
                           onTap: () => Navigator.pop(context),
                         ),
                         const SizedBox(width: 10),
-                        Text('Bölüm $shown', style: display(24)),
+                        Text(widget.daily ? 'Günlük Bulmaca' : 'Bölüm $shown',
+                            style: display(24)),
                         const Spacer(),
                         if (testMode)
                           Padding(
@@ -443,20 +508,7 @@ class _GameScreenState extends State<GameScreen> {
                   ),
                   SizedBox(
                     height: 24,
-                    child: bonusFound.isEmpty
-                        ? null
-                        : Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const StarIcon(size: 18),
-                              const SizedBox(width: 5),
-                              Text('Bonus kelime: ${bonusFound.length}',
-                                  style: const TextStyle(
-                                      color: AppColors.goldLight,
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w700)),
-                            ],
-                          ),
+                    child: _jarBar(),
                   ),
                   SizedBox(height: 52, child: Center(child: _preview())),
                   LetterWheel(
@@ -783,11 +835,15 @@ class _WinDialog extends StatefulWidget {
     required this.reward,
     required this.bonus,
     required this.allDone,
+    this.streak,
   });
   final int level;
   final int reward;
   final int bonus;
   final bool allDone;
+
+  /// Günlük bulmacada güncel seri; normal bölümde null.
+  final int? streak;
 
   @override
   State<_WinDialog> createState() => _WinDialogState();
@@ -805,6 +861,7 @@ class _WinDialogState extends State<_WinDialog>
   int get reward => widget.reward;
   int get bonus => widget.bonus;
   bool get allDone => widget.allDone;
+  bool get daily => widget.streak != null;
 
   @override
   void initState() {
@@ -852,7 +909,11 @@ class _WinDialogState extends State<_WinDialog>
     return Stack(
       children: [
         GameDialogFrame(
-          title: allDone ? 'TEBRİKLER!' : 'BÖLÜM TAMAM!',
+          title: daily
+              ? 'GÜNLÜK TAMAM!'
+              : allDone
+                  ? 'TEBRİKLER!'
+                  : 'BÖLÜM TAMAM!',
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -892,11 +953,20 @@ class _WinDialogState extends State<_WinDialog>
               ),
               if (bonus > 0) ...[
                 const SizedBox(height: 8),
-                Text(
-                    'Bu bölümde $bonus bonus kelime buldun (+${bonus * 5} çip)',
+                Text('Bu bulmacada $bonus bonus kelime buldun',
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                         color: AppColors.goldLight, fontSize: 14.5)),
+              ],
+              if (daily) ...[
+                const SizedBox(height: 8),
+                Text(
+                    '${widget.streak} günlük seri! Yarın gel, ödülün büyüsün.',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                        color: AppColors.goldLight,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700)),
               ],
               if (allDone) ...[
                 const SizedBox(height: 8),
@@ -921,11 +991,11 @@ class _WinDialogState extends State<_WinDialog>
               ],
               const SizedBox(height: 14),
               CandyButton.label(
-                'Bölüm ${level % levelCount + 1}',
+                daily ? 'Tamam' : 'Bölüm ${level % levelCount + 1}',
                 width: double.infinity,
                 height: 56,
                 fontSize: 22,
-                icon: Icons.arrow_forward_rounded,
+                icon: daily ? Icons.check_rounded : Icons.arrow_forward_rounded,
                 onTap: busy ? null : () => Navigator.pop(context, doubled),
               ),
             ],

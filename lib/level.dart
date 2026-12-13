@@ -26,7 +26,7 @@ class Level {
   }
 
   /// Bölüm sonunda kazanılan çip: harf sayısı arttıkça artar.
-  int get reward => 10 + letters.length * 3;
+  int get reward => 4 + letters.length * 2;
 }
 
 /// Türkçe büyük harf (i → İ, ı → I).

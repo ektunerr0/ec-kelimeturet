@@ -19,7 +19,7 @@ Future<bool> watchAdForChips(int chips) async {
   return true;
 }
 
-/// "Reklam izle, +25 çip" butonu. Reklam hazır değilse görünmez.
+/// "Reklam izle, +20 çip" butonu. Reklam hazır değilse görünmez.
 class RewardedButton extends StatelessWidget {
   const RewardedButton({
     super.key,

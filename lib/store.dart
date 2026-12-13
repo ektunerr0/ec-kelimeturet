@@ -11,24 +11,24 @@ class ProductIds {
   static const starter = 'baslangic_paketi'; // tek seferlik (consumable değil)
   // Fiyat planı (Türkiye, App Store basamakları): açılış fiyatları ~19,99 (en alt basamak) / 79,99 / 149,99 / 299,99 TL.
   // Büyük paketlerde lira başına daha çok çip verilir.
-  static const chips200 = 'cip_200';
-  static const chips1000 = 'cip_1000';
-  static const chips2500 = 'cip_2500';
-  static const chips6000 = 'cip_6000';
+  static const chips250 = 'cip_250';
+  static const chips1200 = 'cip_1200';
+  static const chips3000 = 'cip_3000';
+  static const chips7500 = 'cip_7500';
 
-  static const chipPacks = [chips200, chips1000, chips2500, chips6000];
+  static const chipPacks = [chips250, chips1200, chips3000, chips7500];
   static const all = {starter, ...chipPacks};
 
   static const chipAmounts = {
-    chips200: 200,
-    chips1000: 1000,
-    chips2500: 2500,
-    chips6000: 6000,
+    chips250: 250,
+    chips1200: 1200,
+    chips3000: 3000,
+    chips7500: 7500,
   };
 
   /// Etiketler: en çok satılması istenen ve en avantajlı paket.
-  static const popular = chips2500;
-  static const bestValue = chips6000;
+  static const popular = chips3000;
+  static const bestValue = chips7500;
 
   /// Başlangıç paketi (39,99 TL, tek sefer): 1000 çip + tam ekran reklamlar kalkar.
   static const starterChips = 1000;

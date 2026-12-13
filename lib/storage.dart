@@ -79,7 +79,7 @@ class GameStorage {
 
   // ---- Ödüllü reklam: günde en çok [rewardedDailyLimit] kez ----
   static const rewardedDailyLimit = 10;
-  static const rewardedChips = 25;
+  static const rewardedChips = 20;
 
   int get rewardedToday => _prefs.getString('p_rw_date') == _day(DateTime.now())
       ? (_prefs.getInt('p_rw_count') ?? 0)
